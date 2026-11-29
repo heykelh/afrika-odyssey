@@ -1,0 +1,110 @@
+name: Android release (AAB + APK signés)
+
+# Lancement : onglet Actions > "Android release" > Run workflow, ou en poussant un tag v1.0.0
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "Version affichée (ex. 1.0.0)"
+        required: true
+        default: "1.0.0"
+      play_track:
+        description: "Piste Google Play pour l'envoi automatique (si le secret PLAY_SERVICE_ACCOUNT_JSON existe)"
+        required: true
+        default: "alpha"
+        type: choice
+        options: [internal, alpha, beta, production]
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VERSION_NAME: ${{ github.event.inputs.version_name || github.ref_name }}
+      VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Vérifier les secrets de signature
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KA: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KP: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          missing=""
+          [ -z "$KS" ] && missing="$missing ANDROID_KEYSTORE_BASE64"
+          [ -z "$KSP" ] && missing="$missing ANDROID_KEYSTORE_PASSWORD"
+          [ -z "$KA" ] && missing="$missing ANDROID_KEY_ALIAS"
+          [ -z "$KP" ] && missing="$missing ANDROID_KEY_PASSWORD"
+          if [ -n "$missing" ]; then echo "::error::Secrets manquants :$missing (Settings > Secrets and variables > Actions)"; exit 1; fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - uses: android-actions/setup-android@v3
+
+      - name: Reconstituer la clé d'upload
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: echo "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks"
+
+      - name: Compiler l'AAB (Play Store) et l'APK (installation directe)
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/upload.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease assembleRelease
+
+      - name: Effacer la clé
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
+
+      - name: Renommer les fichiers
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/bundle/release/app-release.aab "out/afrika-odyssey-${VERSION_NAME}-${VERSION_CODE}.aab"
+          cp android/app/build/outputs/apk/release/app-release.apk "out/afrika-odyssey-${VERSION_NAME}-${VERSION_CODE}.apk"
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: afrika-odyssey-android-${{ env.VERSION_NAME }}-${{ env.VERSION_CODE }}
+          path: out
+          retention-days: 30
+
+      # Envoi automatique sur Google Play (facultatif). La TOUTE PREMIÈRE version doit être
+      # envoyée à la main dans la Play Console ; ensuite cette étape suffit.
+      - name: Vérifier le compte de service Play
+        id: play
+        env:
+          SA: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: if [ -n "$SA" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Envoyer sur Google Play
+        if: steps.play.outputs.enabled == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.heykelh.afrikaodyssey
+          releaseFiles: out/*.aab
+          track: ${{ github.event.inputs.play_track || 'alpha' }}
+          status: completed

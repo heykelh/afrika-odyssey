@@ -1,0 +1,11 @@
+node_modules/
+dist/
+out/
+*.jks
+*.keystore
+*.p12
+secrets/
+.env
+.env.*
+play-service-account*.json
+.DS_Store

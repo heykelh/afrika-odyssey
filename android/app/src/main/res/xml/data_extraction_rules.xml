@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La progression (stockage local du WebView) peut être sauvegardée et restaurée par Android. -->
+<data-extraction-rules>
+    <cloud-backup><include domain="root" path="." /></cloud-backup>
+    <device-transfer><include domain="root" path="." /></device-transfer>
+</data-extraction-rules>

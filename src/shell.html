@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Afrika Odyssey</title>
+<meta name="description" content="Afrika Odyssey : jeu rétro 8-bit à travers 55 pays d’Afrique et 20 pays bonus (royaumes historiques, pays massaï et légendes). Runner infini ou aventure en plateforme, 440 lieux réels, boss, mondes de nuit, musiques, monuments et tenues traditionnelles.">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* VOICE: une cartouche NES de 1988 retrouvée au fond d'un carton, joyeuse et sonore
+   IDEA: la console elle-même : écran au centre, barre de statut au-dessus, manette en dessous
+   PICTURE: le jeu en 320x180, palette NES, pixels nets
+   COLOUR and TYPE: noir #000, blanc #fcfcfc, rouge NES #e40058, or #f8b800, vert #00a800 ; Press Start 2P partout
+   LAYOUT: colonne console (statut, écran, manette) ; en paysage sur téléphone, les boutons passent sur les côtés */
+:root{color-scheme:dark;--bg:#000;--ink:#fcfcfc;--red:#e40058;--gold:#f8b800;--green:#00a800;--blue:#0058f8;--grey:#7c7c7c;--px:"Press Start 2P",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:10px/1.7 var(--px);overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font-family:var(--px)}
+#console{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);grid-template-areas:"hud" "screen" "pad";background:#000}
+#hud{grid-area:hud;display:flex;gap:10px 18px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px max(12px,env(safe-area-inset-left)) 6px;border-bottom:4px solid #222;min-height:52px}
+#hud .grp{display:flex;align-items:center;gap:8px}
+#hud b{color:var(--gold);font-weight:400;font-size:12px}
+#hud small{display:block;font-size:8px;color:#bcbcbc}
+#hud .mis{font-size:8px;line-height:1.6;color:#fcfcfc}#hud .mis b{color:var(--gold);font-size:8px}
+#hud .bar{width:min(220px,40vw);height:8px;background:#383838;border:2px solid #fcfcfc}
+#hud .bar i{display:block;height:100%;width:0;background:var(--gold)}
+#hScore{font-size:12px;text-align:right}
+#hHearts{color:var(--red);letter-spacing:2px}
+#screenBox{grid-area:screen;display:grid;place-items:center;overflow:hidden;position:relative}
+canvas#game{display:block;image-rendering:pixelated;image-rendering:crisp-edges;background:#000;touch-action:none}
+#pad{grid-area:pad;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-bottom));border-top:4px solid #222;background:linear-gradient(#bcbcbc,#9a9a9a);color:#000}
+.pgrp{display:flex;align-items:center;gap:14px}
+.dpad{display:none;gap:8px}.adv .dpad{display:flex}
+.dk{width:58px;height:58px;border:0;border-radius:10px;background:#222;color:#fcfcfc;font-size:20px;box-shadow:inset -3px -3px 0 rgba(255,255,255,.12),0 4px 0 #000;cursor:pointer;touch-action:none}
+.dk.on{transform:translateY(3px);box-shadow:0 1px 0 #000}
+.ab.blue{background:var(--blue);box-shadow:inset -4px -4px 0 rgba(0,0,0,.35),0 4px 0 #002070}
+.adv-only{display:none!important}.adv .adv-only{display:flex!important}.adv .ab.adv-only{display:grid!important}.adv .run-only{display:none!important}
+.pmid{display:flex;flex-direction:column;align-items:center;gap:6px}
+.land{display:none}
+#padR .ab+.ab{margin-top:-28px}
+@media (pointer:coarse){.ab{width:78px;height:78px;font-size:18px}.dk{width:70px;height:70px;font-size:24px}.dpad{gap:10px}}
+.btn .sub{display:block;font-size:7px;margin-top:6px;opacity:.85;letter-spacing:0}
+
+.ab{width:68px;height:68px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:16px;box-shadow:inset -4px -4px 0 rgba(0,0,0,.35),0 4px 0 #6a0028;display:grid;place-items:center;cursor:pointer;touch-action:none}
+.ab:active,.ab.on{transform:translateY(3px);box-shadow:inset -4px -4px 0 rgba(0,0,0,.35),0 1px 0 #6a0028}
+.ab small{display:block;font-size:7px;margin-top:-14px}
+.pill{border:0;background:#383838;color:#fff;font-size:8px;padding:10px 12px;border-radius:14px;min-height:36px;cursor:pointer;box-shadow:0 3px 0 #000}
+.pill:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
+.keys{font-size:8px;color:#222;text-align:center;line-height:1.8}
+@media (orientation:landscape) and (max-height:520px){
+ #console{grid-template-rows:auto minmax(0,1fr);grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"hud hud hud" "padl screen padr"}
+ #pad{display:contents}
+ .pgrp{flex-direction:column;justify-content:center;padding:6px 10px;background:#9a9a9a;height:100%}
+ #padL{grid-area:padl}#padR{grid-area:padr}
+ .keys{display:none}
+ .pmid{display:none}.land{display:block}
+ .dpad.adv-only{flex-direction:column}
+ #padR .ab+.ab{margin-top:0}
+ #hud{padding-top:4px;padding-bottom:3px;min-height:0;gap:4px 12px}
+ #hud .bar{width:120px}
+}
+@media (min-width:900px) and (pointer:fine){.ab{width:56px;height:56px;font-size:13px}}
+/* écrans (menus) */
+.screen{position:fixed;inset:0;display:none;z-index:20;overflow:auto;padding:max(14px,env(safe-area-inset-top)) 12px 20px;background:rgba(0,0,0,.72)}
+.screen.on{display:block}
+.center{display:grid;place-items:center;min-height:100%}
+.panel{background:#000;border:4px solid #fcfcfc;box-shadow:0 0 0 4px #000,8px 8px 0 4px rgba(0,0,0,.6);padding:18px;max-width:900px;width:100%;margin:auto}
+h2{font-size:clamp(14px,2.4vw,20px);color:var(--gold);margin:0 0 12px;font-weight:400;line-height:1.4}
+.logo{font-size:clamp(28px,7vw,64px);line-height:1.15;text-align:center;margin:0;color:var(--gold);text-shadow:4px 4px 0 var(--red),8px 8px 0 #000;font-weight:400}
+.logo span{color:#fcfcfc;text-shadow:4px 4px 0 var(--blue),8px 8px 0 #000}
+.tag{text-align:center;margin:18px 0;font-size:clamp(8px,1.4vw,11px);line-height:2}
+.btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.btn{font-size:clamp(9px,1.4vw,12px);min-height:44px;padding:12px 16px;border:4px solid #000;background:var(--gold);color:#000;cursor:pointer;box-shadow:inset -4px -4px 0 rgba(0,0,0,.3),inset 4px 4px 0 rgba(255,255,255,.4),0 0 0 2px #fcfcfc;line-height:1.5}
+.btn:active{transform:translate(2px,2px)}
+.btn:focus-visible{outline:3px dashed #fcfcfc;outline-offset:4px}
+.btn.red{background:var(--red);color:#fff}.btn.green{background:var(--green);color:#fff}.btn.ghost{background:#383838;color:#fff}.btn.blue{background:var(--blue);color:#fff}
+.btn.big{font-size:clamp(11px,1.8vw,15px);padding:14px 22px}
+.close{float:right;margin:-4px -4px 8px 8px}
+.prog{display:inline-block;border:2px solid #fcfcfc;padding:8px 12px;margin-top:16px;font-size:8px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.tab{font-size:8px;padding:10px;min-height:36px;border:2px solid #fcfcfc;background:#000;color:#fff;cursor:pointer}
+.tab.on{background:#fcfcfc;color:#000}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.card{position:relative;background:#000;border:2px solid #555;padding:8px 6px;text-align:center;cursor:pointer;color:#fff;font-size:8px;line-height:1.5}
+.card:hover,.card:focus-visible{border-color:var(--gold);outline:none}
+.card canvas{display:block;margin:4px auto 10px;image-rendering:pixelated}
+.card .nm{min-height:2.6em;display:grid;place-items:center}
+.stars{color:var(--gold);letter-spacing:2px}.stars i{color:#383838;font-style:normal}
+.stamp{position:absolute;top:3px;right:3px;width:30px;height:30px;border:2px solid var(--red);color:var(--red);font-size:7px;display:grid;place-items:center;transform:rotate(-14deg);background:#fcfcfc}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sw{width:32px;height:32px;border:3px solid #000;cursor:pointer;box-shadow:0 0 0 2px #555}
+.sw.on{box-shadow:0 0 0 3px var(--gold)}
+.opt{font-size:8px;padding:10px;min-height:36px;border:2px solid #fcfcfc;background:#000;color:#fff;cursor:pointer}
+.opt.on{background:var(--green)}
+.cust{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:start}
+.cust canvas{width:100%;aspect-ratio:1;image-rendering:pixelated;border:4px solid #fcfcfc;background:#3cbcfc}
+.lbl{margin:14px 0 8px;color:var(--gold);font-size:9px}
+input[type=text]{font:12px var(--px);padding:10px;border:3px solid #fcfcfc;background:#000;color:#fff;width:100%;max-width:260px}
+input[type=range]{width:100%;accent-color:var(--gold);height:30px}
+.info{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;font-size:9px;line-height:1.7}
+.info b{color:var(--gold);font-weight:400}
+.items{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.item{border:2px solid #555;padding:6px 8px;font-size:8px;display:flex;gap:6px;align-items:center}
+.item.no{opacity:.35;filter:grayscale(1)}
+.item span:first-child{font-size:16px}
+.chaps{display:grid;gap:8px;margin:10px 0;font-size:8px;line-height:1.8}
+.chaps div{border-left:4px solid var(--gold);padding-left:8px}
+table{width:100%;border-collapse:collapse;font-size:8px}
+th{text-align:left;color:var(--gold);font-weight:400;padding:6px;border-bottom:2px solid #fcfcfc;position:sticky;top:0;background:#000}
+td{padding:6px;border-bottom:1px solid #383838;vertical-align:middle}
+td.n{text-align:right;white-space:nowrap}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px;font-size:8px}
+.tot div{border:2px solid #555;padding:10px}
+.tot b{display:block;font-size:14px;color:var(--gold);font-weight:400;margin-top:6px}
+.res-stars{font-size:clamp(28px,6vw,48px);text-align:center;letter-spacing:8px;color:var(--gold);text-shadow:4px 4px 0 var(--red)}
+.res-stars i{color:#383838;font-style:normal;text-shadow:none}
+.bigstamp{width:120px;height:120px;border:6px double var(--red);color:var(--red);display:grid;place-items:center;text-align:center;font-size:11px;line-height:1.6;transform:rotate(-12deg);background:#fcfcfc;margin:0 auto 14px;animation:stamp .4s steps(4) both}
+@keyframes stamp{from{transform:rotate(-30deg) scale(3);opacity:0}to{transform:rotate(-12deg) scale(1);opacity:1}}
+.flags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.small{font-size:8px;line-height:1.9;color:#bcbcbc}
+.help li{margin:8px 0;line-height:1.9}
+.tuto{list-style:none;padding:0;margin:10px 0;max-height:52vh;overflow:auto}.tuto li{display:flex;gap:12px;align-items:center;margin:6px 0;font-size:clamp(8px,1.2vw,10px);line-height:1.8;color:#fcfcfc}.tuto .ic{flex:0 0 40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:22px;background:#0058f8;border:2px solid #fcfcfc}.tuto .ic canvas{image-rendering:pixelated;max-width:36px;max-height:36px}.tuto b{color:var(--gold)}#tutoTabs .btn.on{outline:3px solid #fcfcfc}
+.cardinfo{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:16px;align-items:start}
+.offer{border:4px solid var(--gold);padding:14px;margin:12px 0}
+.offer h3{font-size:12px;color:var(--gold);margin:0 0 10px;font-weight:400}
+.offer ul{margin:0;padding-left:18px;line-height:2}
+.price{float:right;background:var(--gold);color:#000;padding:6px 10px;font-size:11px}
+.shopgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.shopgrid .offer{margin:0;border-color:#555}
+.pxi{image-rendering:pixelated;vertical-align:middle}
+#hud .items span{filter:grayscale(1);opacity:.3}#hud .items span.on{filter:none;opacity:1}
+.blink{animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+@media(max-width:640px){.cust,.cardinfo{grid-template-columns:minmax(0,1fr)}.cust canvas{max-width:220px;margin:auto;display:block}.grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.hide-s{display:none}#hud .grp.mid{order:3;width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.bigstamp,.pxi{image-rendering:pixelated;vertical-align:middle}
+#hud .items span{filter:grayscale(1);opacity:.3}#hud .items span.on{filter:none;opacity:1}
+.blink{animation:none}}
+</style>
+</head>
+<body>
+<div id="console">
+ <div id="hud">
+  <div class="grp"><canvas id="hFlag" width="30" height="20"></canvas><div><b id="hName">AFRIKA ODYSSEY</b><small id="hGenre">55 pays + 20 pays bonus</small></div></div>
+  <div class="grp mid"><div id="hMis" class="mis">&nbsp;</div></div>
+  <div class="grp"><div style="text-align:right"><div id="hLives"></div><small id="hTrip">&nbsp;</small></div></div>
+ </div>
+ <div id="screenBox"><canvas id="game" width="320" height="180" aria-label="Zone de jeu"></canvas></div>
+ <div id="pad">
+  <div class="pgrp" id="padL"><button class="pill land" id="bSel2">SON</button><div class="dpad adv-only" id="dpad"><button class="dk" id="bL" aria-label="Gauche">◀</button><button class="dk" id="bR" aria-label="Droite">▶</button></div><button class="ab blue run-only" id="bDn" aria-label="Glisser">▼<small>GLISSE</small></button></div>
+  <div class="pmid"><button class="pill" id="bSel">SELECT · SON</button><div class="keys" id="keysTxt">ESPACE/↑ SAUT · ↓ GLISSE · P PAUSE · M SON</div><button class="pill" id="bStart">START · PAUSE</button></div>
+  <div class="pgrp" id="padR"><button class="pill land" id="bStart2">PAUSE</button><button class="ab adv-only" id="bB" aria-label="Courir">B<small id="bBl">COURIR</small></button><button class="ab" id="bA" aria-label="Sauter">A<small>SAUT</small></button></div>
+ </div>
+</div>
+
+<section id="title" class="screen on"><div class="center"><div style="text-align:center;max-width:680px">
+  <h1 class="logo">AFRIKA<br><span>ODYSSEY</span></h1>
+  <p class="tag">55 PAYS + 20 PAYS BONUS · 600 LIEUX<br>DEUX FAÇONS DE VOYAGER · JAMAIS DEUX FOIS LE MÊME</p>
+  <div class="btns" style="flex-direction:column;align-items:center">
+    <button class="btn big red" data-go="play" id="playBtn">▶ RUNNER<small class="sub">course infinie de pays en pays</small></button>
+    <button class="btn big blue" data-go="adv" id="advBtn">▶ AVENTURE<small class="sub">plateforme · prends ton temps dans chaque pays</small></button>
+    <div class="btns"><button class="btn" data-go="map">PASSEPORT</button><button class="btn green" data-go="custom">MON PERSO</button><button class="btn blue" data-go="shop">★ BOUTIQUE</button></div>
+    <div class="btns"><button class="btn ghost" data-go="stats">STATS</button><button class="btn ghost" data-go="tuto">TUTO</button><button class="btn ghost" data-go="help">AIDE</button><button class="btn ghost" id="langBtn">ENGLISH</button></div>
+  </div>
+  <div class="prog" id="progTxt"></div>
+</div></div></section>
+
+<section id="map" class="screen"><div class="panel">
+  <button class="btn ghost close" data-go="title">✕</button>
+  <h2>PASSEPORT</h2>
+  <p class="small" id="mapSum"></p>
+  <div class="tabs" id="regTabs"></div>
+  <div class="grid" id="mapGrid"></div>
+</div></section>
+
+<section id="detail" class="screen"><div class="center"><div class="panel" id="detailBox"></div></div></section>
+
+<section id="custom" class="screen"><div class="panel">
+  <button class="btn ghost close" data-go="title">✕</button>
+  <h2>MON PERSONNAGE</h2>
+  <div class="cust">
+    <div><canvas id="custCv" width="96" height="96"></canvas>
+      <p id="tryTxt" class="small" style="text-align:center"></p>
+      <div class="btns"><button class="btn ghost" id="tryBtn">ESSAYER UNE TENUE</button><button class="btn ghost" id="baseBtn">TENUE DE BASE</button><button class="btn" id="suitBtn">★ ARMURE SOLAIRE</button></div></div>
+    <div>
+      <div class="lbl">PRÉNOM</div><input type="text" id="nameIn" maxlength="10" autocomplete="off">
+      <div class="lbl">PEAU</div><div class="row" id="skinRow"></div>
+      <div class="lbl">COIFFURE</div><div class="row" id="hairRow"></div>
+      <div class="lbl">CHEVEUX</div><div class="row" id="hairColRow"></div>
+      <div class="lbl">YEUX</div><div class="row" id="eyesRow"></div>
+      <div class="lbl">BARBE</div><div class="row" id="beardRow"></div>
+      <div class="lbl">T-SHIRT</div><div class="row" id="teeRow"></div>
+      <div class="btns" style="justify-content:flex-start;margin-top:18px"><button class="btn green" data-go="title">C’EST MOI !</button></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="stats" class="screen"><div class="panel">
+  <button class="btn ghost close" data-go="title">✕</button>
+  <h2>STATISTIQUES</h2>
+  <div class="tot" id="totBox"></div>
+  <div class="tabs" id="sortTabs"></div>
+  <div style="max-height:56vh;overflow:auto"><table><thead><tr><th>PAYS</th><th class="hide-s">RÉGION</th><th>TEMPS</th><th>VISITES</th><th>SOUVENIRS</th><th class="hide-s">LIEUX</th></tr></thead><tbody id="statBody"></tbody></table></div>
+</div></section>
+
+<section id="tuto" class="screen"><div class="center"><div class="panel" style="max-width:760px">
+  <button class="btn ghost close" data-go="title">✕</button>
+  <h2 id="tutoH">TUTO</h2>
+  <div class="btns" id="tutoTabs"><button class="btn" data-tt="run">RUNNER</button><button class="btn blue" data-tt="adv">AVENTURE</button><button class="btn green" data-tt="obj">OBJETS</button></div>
+  <ul class="tuto" id="tutoList"></ul>
+  <div class="btns"><button class="btn red big" id="tutoGo">▶ C’EST PARTI !</button></div>
+</div></div></section>
+<section id="help" class="screen"><div class="center"><div class="panel">
+  <button class="btn ghost close" data-go="title">✕</button>
+  <h2>COMMENT JOUER</h2>
+  <ul class="help small" style="color:#fcfcfc">
+    <li><b style="color:var(--gold)">MODE RUNNER</b> — A / ESPACE : sauter (deux fois = double saut). B / ↓ : glisser, ou redescendre vite en l’air.</li>
+    <li><b style="color:var(--gold)">MODE AVENTURE</b> — ◀ ▶ / ← → : marcher. B / MAJ / X : courir. A / ESPACE : sauter (garde appuyé pour sauter plus haut). Écrase les animaux, cogne les blocs « ? », parle aux habitants, saute sur les 3 djembés musicaux, trouve le bloc secret. Chaque pays = 8 lieux à parcourir à ton rythme, avec drapeaux de contrôle, de jour, au coucher du soleil ou de nuit (suis les lanternes). Monte sur un dromadaire, un zèbre, une autruche ou un moto-taxi. Frappe le grand tam-tam pour lancer la fête du village. À la fin, un BOSS t’attend (chameau fou, roi lion, gorille, hippo, croco, crabe corsaire, vautour royal, masque géant, taxi fou, sphinx gardien, éléphant de guerre, grand buffle…) : saute-lui 3 fois sur la tête pour gagner son pouvoir (ailes, géant, invincible, super vitesse, pluie de cauris…). Puis choisis ton portail : deux pays au hasard. Pendant le niveau, cherche aussi les portails cachés, les BRIQUES DE VOYAGE (bloc ? à globe) et la BOUSSOLE MAGIQUE : elles ouvrent un portail vers un autre pays.</li>
+    <li>La course ne s’arrête jamais : régulièrement, un PORTAIL vers un autre pays apparaît devant toi. SAUTE dedans pour t’y téléporter. Reste au sol, ou passe au-dessus avec un double saut, pour continuer dans le pays actuel (un autre portail viendra plus loin).</li>
+    <li>Chaque pays a 8 lieux réels (Gizeh, Gorée, Kilimandjaro…) et 3 SOUVENIRS à trouver, affichés en haut de l’écran.</li>
+    <li>ÉVÉNEMENTS SURPRISES : DUEL CONTRE UN BOSS (saute-lui 3 fois dessus pour gagner un pouvoir spécial), la nuit qui tombe (cauris lumineux x2), saison des pluies et arc-en-ciel, danse des masques, jour de marché (attrape les fruits), pluie de cauris, grande migration (rebondis sur les zèbres), fête, harmattan, taxi-brousse, saut lunaire, chèvre géante, défi éclair, portail mystère.</li>
+    <li>3 MISSIONS à la fois (barre du haut) : chacune réussie rapporte 2000 points et en débloque une nouvelle.</li>
+    <li>Le compteur de cauris (en haut) compte tout ce que tu ramasses. 100 cauris = 1 vie. Tous les 500 (500, 1000, 1500…) : un GROS BONUS (bouclier + aimant, score x2 + 5000 pts, invincible, ailes + 10 000 pts) et une vie. Combo de cauris sans être touché : multiplicateur jusqu’à x5, SPED UP à 30.</li>
+    <li>Retombe sur un animal ou un tambour : SUPER REBOND. Un « ! » rouge annonce les animaux rapides.</li>
+    <li>Chaque pays commence, à ta première visite, par son lieu le plus célèbre : les pyramides de Gizeh en Égypte, un SAFARI dans le Masai Mara au Kenya, les dunes du Grand Erg au Sahara… Si tu ne sautes pas dans le portail, tu files vers un autre lieu connu du même pays, avec son décor, ses animaux et sa musique. Jour, coucher de soleil et nuit alternent, avec la météo du lieu (pluie, brume, tempête de sable).</li>
+    <li id="helpBonus"></li>
+    <li>Le PASSEPORT garde tes tampons, les lieux découverts et les souvenirs. Les nouveaux pays sortent plus souvent tant que tu ne les as pas vus.</li>
+  </ul>
+  <p class="small">55 pays : les 54 États d’Afrique et La Réunion. Plus 20 PAYS BONUS : royaumes historiques (Kemet, Koush, Carthage, Aksoum, Ghana, Mali, Songhaï, Grand Zimbabwe, Kongo, Dahomey, Bénin-Edo, Ashanti, Kanem-Bornou, Kilwa, Zoulou), le pays massaï, le Sahara, royaumes de légende (Saba, Prêtre Jean) et Soléya, pays imaginaire créé pour le jeu : son boss est le griot-robot géant, et la première visite débloque l’ARMURE DE GARDIEN SOLAIRE (à enfiler dans MON PERSO, pour planer en gardant A appuyé). Les bannières des royaumes anciens sont imaginées. Musiques jouées par le jeu dans l’esprit des styles de chaque pays (pas des enregistrements).</p>
+</div></div></section>
+
+<section id="shop" class="screen"><div class="panel">
+  <button class="btn ghost close" data-go="title">✕</button>
+  <h2>★ BOUTIQUE</h2>
+  <p class="small">Aperçu de l’offre : le paiement n’est pas encore branché. Dans cette version de test, tout est déjà débloqué.</p>
+  <div class="offer"><span class="price">4,99 €</span><h3>PASSEPORT OR · ACHAT UNIQUE</h3>
+   <ul class="small" style="color:#fcfcfc"><li>Les 55 pays et les 20 pays bonus dans la course (gratuit : 20 pays tirés au hasard), l’album complet des 600 lieux, le mode Aventure illimité</li><li>RADIO AFRIKA : le juke-box des 54 musiques, à écouter hors jeu</li><li>Album de cartes postales pixel de chaque lieu visité, avec sa fiche</li><li>Zéro publicité, pour toujours</li></ul></div>
+  <div class="shopgrid">
+   <div class="offer"><span class="price">1,99 €</span><h3>TENUES DE FÊTE</h3><p class="small">Une 2e tenue par pays, pour les grandes fêtes : Timkat, Durbar, Umhlanga, Tabaski, grand mariage…</p></div>
+   <div class="offer"><span class="price">1,99 €</span><h3>MA FAMILLE</h3><p class="small">Jusqu’à 4 personnages (toi, tes enfants, tes amis), chacun avec ses stats.</p></div>
+   <div class="offer"><span class="price">0 €</span><h3>FÊTES DU MOIS</h3><p class="small">Un événement gratuit calé sur une vraie fête africaine, avec un objet à gagner.</p></div>
+   <div class="offer"><span class="price">LICENCE</span><h3>ÉDITION ÉCOLE</h3><p class="small">Pour les classes : quiz après chaque pays, suivi des élèves, sans compte enfant.</p></div>
+  </div>
+</div></section>
+
+<section id="result" class="screen"><div class="center"><div class="panel" id="resBox" style="text-align:center"></div></div></section>
+
+<section id="pause" class="screen"><div class="center"><div class="panel" style="max-width:420px;text-align:center">
+  <h2>PAUSE</h2>
+  <div class="lbl">MUSIQUE</div><input type="range" id="volM" min="0" max="1" step=".05">
+  <div class="lbl">EFFETS</div><input type="range" id="volS" min="0" max="1" step=".05">
+  <div class="lbl">MISSIONS</div><p id="pauseMis" class="small" style="color:#fcfcfc"></p>
+  <div class="btns" style="margin-top:16px"><button class="btn green" id="resumeBtn">▶ REPRENDRE</button><button class="btn red" id="quitBtn">QUITTER</button></div>
+</div></div></section>
+<script>
+/*JS*/
+</script>
+</body>
+</html>

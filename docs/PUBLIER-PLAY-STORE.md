@@ -1,0 +1,74 @@
+# Publier Afrika Odyssey sur Google Play
+
+Compte personnel récent : Google impose un **test fermé de 14 jours avec au moins 12 testeurs** avant la production. Le calendrier réaliste est donc :
+
+| Jour | Étape |
+|---|---|
+| J0 | Secrets GitHub → build de l'AAB → fiche Play → test fermé envoyé en examen |
+| J0 à J2 | Examen Google du test fermé, puis invitation des testeurs |
+| J1 à J15 | 12 testeurs (ou plus) inscrits et qui jouent, **sans interruption** |
+| J15 | Demande d'accès à la production (questionnaire) |
+| J16 à J22 | Examen, puis publication publique |
+
+## 1. Ajouter les secrets de signature (5 min)
+Dépôt GitHub → **Settings → Secrets and variables → Actions → New repository secret**. Crée 4 secrets avec les valeurs du fichier `github-secrets-afrika-odyssey.txt` (fourni à part, jamais dans le dépôt) :
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+
+## 2. Compiler l'application (10 min)
+Onglet **Actions → « Android release (AAB + APK signés) » → Run workflow** (version `1.0.0`).
+À la fin, télécharge l'artefact : il contient
+- `afrika-odyssey-1.0.0-N.aab` : le fichier à envoyer sur Google Play ;
+- `afrika-odyssey-1.0.0-N.apk` : pour l'installer directement sur ton téléphone et le tester.
+
+Chaque nouveau build a automatiquement un numéro de version plus grand (le numéro du run GitHub).
+
+## 3. Mettre la politique de confidentialité en ligne
+Google exige une URL publique. Au choix :
+- **Netlify** (recommandé, gratuit) : « Add new site → Import from GitHub », choisis le dépôt. `netlify.toml` est déjà prêt. L'URL sera `https://<nom>.netlify.app/privacy.html` et le jeu web sera jouable sur `https://<nom>.netlify.app/`.
+- Ou n'importe quelle page publique contenant le texte de `public/privacy.html`.
+
+## 4. Créer l'application dans la Play Console
+**Créer une application** :
+- nom `Afrika Odyssey`, langue par défaut Français ;
+- Jeu, Gratuit ;
+- coche les déclarations.
+
+Ensuite, remplis **Tableau de bord → Configurer votre application** avec `store/fiche-play-store.md` :
+- Règles de confidentialité → l'URL de l'étape 3 ;
+- Accès à l'application → toutes les fonctionnalités sont disponibles sans restriction ;
+- Annonces → non ;
+- Classification du contenu → questionnaire (réponses dans la fiche) ;
+- Public cible → tranches conseillées dans la fiche ;
+- Sécurité des données → aucune donnée collectée ni partagée ;
+- Applications gouvernementales, financières, santé → non ;
+- Fiche principale (français) → textes, icône `store/icon-512.png`, bannière `store/feature-graphic-1024x500.png`, captures `store/screenshots/fr/`.
+- **Traductions → Ajouter : anglais (en-US)** → textes anglais de la fiche, bannière `store/feature-graphic-1024x500-en.png`, captures `store/screenshots/en/`.
+
+## 5. Lancer le test fermé (le plus important pour la date de sortie)
+**Tester → Tests fermés → Alpha → Créer une version** :
+1. Accepte **Play App Signing** (Google garde la clé de l'application ; la tienne n'est que la clé d'upload).
+2. Envoie le fichier `.aab`, nom de version `1.0.0`, notes de version.
+3. Onglet **Testeurs** : crée une liste d'e-mails (comptes Google) ou un Google Group avec **au moins 12 personnes**, idéalement 15 à 20 pour avoir de la marge.
+4. **Pays** : choisis les pays visés.
+5. Envoie en examen. Une fois validé, partage le **lien d'inscription** aux testeurs : ils doivent cliquer « Devenir testeur », installer l'app depuis Play et y jouer un peu plusieurs jours.
+
+Les 14 jours ne comptent que si les 12 testeurs restent inscrits **en continu**. Si l'un d'eux se désinscrit, garde de la marge.
+
+## 6. Demander l'accès à la production (après 14 jours)
+**Tableau de bord → Demander l'accès à la production**. Réponds aux questions :
+- comment tu as recruté les testeurs ;
+- les retours que tu as reçus ;
+- ce que tu as corrigé.
+
+Après validation, **Production → Créer une version** : réutilise le même AAB ou un plus récent.
+
+## 7. Mises à jour suivantes (automatiques)
+1. Crée un compte de service Google Cloud avec l'accès « Release manager » dans la Play Console (Utilisateurs et autorisations).
+2. Ajoute son JSON dans le secret `PLAY_SERVICE_ACCOUNT_JSON`.
+3. Ensuite, chaque `Run workflow` (ou tag `v1.0.1`) envoie l'AAB directement sur la piste choisie (`internal`, `alpha`, `beta` ou `production`).
+
+## Notes
+- **Cible Android 16 (API 36)**, minimum Android 7 (API 24).
+- **Orientation libre**, exigée sur les grands écrans pour l'API 36.
+- **Aucune permission** demandée, jeu 100 % hors ligne.
+- **Boutique** : l'aperçu est masqué dans l'app Android tant que les achats ne sont pas branchés (Google refuse les offres payantes factices).

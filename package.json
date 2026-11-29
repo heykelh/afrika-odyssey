@@ -1,0 +1,23 @@
+{
+  "name": "afrika-odyssey",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Afrika Odyssey : jeu rétro 8-bit à travers 55 pays d'Afrique et 19 pays bonus.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "android:sync": "npm run build && npx cap sync android",
+    "android:open": "npx cap open android"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/core": "8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3",
+    "@fontsource/press-start-2p": "5.3.0"
+  }
+}
