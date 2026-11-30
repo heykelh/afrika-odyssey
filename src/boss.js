@@ -196,8 +196,8 @@ function rbRender(t){
   if(b.st!=='dying')drawBossBar(b);
 }
 // ---------- nuit, coucher de soleil, météo ----------
-const NIGHT_SKY=['#0c1040','#34488c'];
-const todScene=(sc,tod)=>tod==='night'?{...sc,n:1,s:0,sky:NIGHT_SKY}:tod==='dusk'?{...sc,s:1,n:0,sky:['#e8603c','#fcd27a']}:sc;
+const NIGHT_SKY=['#000000','#0c1030'];
+const todScene=(sc,tod)=>tod==='night'?{...sc,n:1,s:0,daySky:sc.n?sc.daySky:(sc.s?null:sc.sky),sky:NIGHT_SKY}:tod==='dusk'?{...sc,s:1,n:0,sky:['#e8603c','#fcd27a']}:sc;
 let NCV=null;
 function drawDark(alpha,lights){
   if(!NCV){NCV=document.createElement('canvas');NCV.width=NW;NCV.height=NH;}
@@ -211,43 +211,23 @@ function drawFireflies(t,n=16){for(let i=0;i<n;i++){const x=((i*73+Math.sin(t*.7
 function drawMoon(t){const x=262,y=34;ctx.fillStyle='rgba(252,252,220,.25)';ctx.beginPath();ctx.arc(x,y,14,0,7);ctx.fill();C(ctx,x,y,9,'#fcfcdc');C(ctx,x+4,y-2,7,'rgba(10,10,60,.85)');}
 // ---------- NUIT : clair de lune bleuté (le décor reste lisible) + lumières du pays ----------
 // coordonnées logiques (W×HH) ; appelé dans la passe native, avant les ennemis et le héros (qui restent bien visibles)
+// couleur → [r,g,b] quel que soit le format (#rgb, #rrggbb, nom) ; jamais de NaN
+function rgbOf(c){c=String(c||'');if(/^#[0-9a-f]{3}$/i.test(c))c='#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];if(!/^#[0-9a-f]{6}/i.test(c))return [248,184,0];return [1,3,5].map(o=>parseInt(c.slice(o,o+2),16));}
 function glow(x,y,r,col,a){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col.replace('A',a));g.addColorStop(1,col.replace('A',0));ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);}
 function drawNight(sc,cam,t,lights){
-  ctx.save();ctx.setTransform(RS,0,0,RS,0,0);
-  // 1. clair de lune : on teinte, on n'éteint pas
-  ctx.globalCompositeOperation='multiply';ctx.fillStyle='#8a98dc';ctx.fillRect(0,0,W,HH);
-  ctx.fillStyle='rgba(170,170,230,.5)';ctx.fillRect(0,GY+4,W,HH-GY);
-  // 2. lumières (mode additif)
-  ctx.globalCompositeOperation='lighter';
-  // ciel : étoiles, voie lactée (désert, montagne), lune
-  const dense=['desert','oasis','mountain','highland','savanna'].includes(sc.t)||sc.c==='shr';
-  for(let i=0;i<(dense?90:45);i++){const x=hsh(i+300)*W,y=hsh(i+600)*(dense?120:95),b=(Math.sin(t*(1.5+hsh(i)*2)+i)+1)/2;ctx.fillStyle=`rgba(255,255,${200+hsh(i+9)*55|0},${.25+b*.55})`;ctx.fillRect(x|0,y|0,b>.8?2:1,b>.8?2:1);}
-  if(dense){for(let i=0;i<120;i++){const u=hsh(i+900),x=u*W,y=20+u*70+(hsh(i+950)-.5)*26;ctx.fillStyle=`rgba(200,210,255,${.12+hsh(i+990)*.15})`;ctx.fillRect(x|0,y|0,1,1);}glow(W*.45,60,120,'rgba(120,130,220,A)',.07);}
-  glow(393,51,46,'rgba(252,248,210,A)',.28);
-  // lumières propres au lieu
+  // façon Super Mario Bros 3-1 : seul le ciel est noir, le décor garde ses couleurs ; on ajoute juste les lumières du pays
+  ctx.save();ctx.setTransform(RS,0,0,RS,0,0);ctx.globalCompositeOperation='lighter';
   const T=sc.t,cols=flagCols(sc.c||G.co.c);
   if(T==='city'||T==='souk'||T==='medina'){const k=T==='city'?'skyline':'medina',sp=k==='skyline'?26:30,off=cam*.08,base=k==='skyline'?150:160,i0=Math.floor(off/sp)-1;
-    for(let i=i0;i<i0+22;i++){const x=i*sp-off,h=(k==='skyline'?30:16)+hsh(i)*(k==='skyline'?60:26),top=base-h+30;for(let r=0;r<h/7;r++)for(let q=0;q<3;q++){const on=hsh(i*31+r*7+q)<.42;if(!on)continue;const fl=hsh(i+r+q)<.05&&Math.sin(t*3+i)>.6;ctx.fillStyle=fl?'rgba(120,200,255,.8)':'rgba(255,214,120,.75)';ctx.fillRect(x+3+q*7,top+4+r*7,3,3);}}}
+    for(let i=i0;i<i0+22;i++){const x=i*sp-off,h=(k==='skyline'?30:16)+hsh(i)*(k==='skyline'?60:26),top=base-h+30;for(let r=0;r<h/7;r++)for(let q=0;q<3;q++){if(hsh(i*31+r*7+q)>=.42)continue;ctx.fillStyle='rgba(255,214,120,.55)';ctx.fillRect(x+3+q*7,top+4+r*7,3,3);}}}
   if(['village','savanna','highland','wetland','desert','oasis'].includes(T)){const sp=300,off=cam*.6,i0=Math.floor(off/sp)-1;for(let i=i0;i<i0+3;i++){const x=i*sp-off+120+hsh(i)*90;if(x<-60||x>W+60)continue;const fl=.7+Math.sin(t*13+i)*.15+Math.sin(t*7.3)*.1;
-    glow(x,GY-10,60,'rgba(255,140,40,A)',.32*fl);ctx.fillStyle='rgba(255,180,60,.95)';ctx.fillRect(x-3,GY-12-fl*5,6,10);ctx.fillStyle='rgba(255,240,170,.9)';ctx.fillRect(x-1,GY-9-fl*3,2,5);
+    glow(x,GY-10,40,'rgba(255,140,40,A)',.22*fl);ctx.fillStyle='rgba(255,170,60,.95)';ctx.fillRect(x-3,GY-12-fl*5,6,10);ctx.fillStyle='rgba(255,240,170,.9)';ctx.fillRect(x-1,GY-9-fl*3,2,5);
     for(let k=0;k<4;k++){const ph=(t*.7+k*.25+hsh(i+k))%1;ctx.fillStyle=`rgba(255,200,90,${1-ph})`;ctx.fillRect(x+Math.sin(ph*9+k)*6,GY-16-ph*40,1,1);}}}
   if(T==='forest'||T==='falls'){const sp=90,off=cam*.7,i0=Math.floor(off/sp)-1;for(let i=i0;i<i0+7;i++){const x=i*sp-off+hsh(i)*40,y=GY-24-hsh(i+3)*40;if(Math.sin(t*.9+i*2.1)>.2&&Math.floor(t*3+i)%7){ctx.fillStyle='rgba(248,240,120,.9)';ctx.fillRect(x,y,2,1);ctx.fillRect(x+5,y,2,1);}}}
-  if(T==='mountain'||T==='highland'){for(let i=0;i<24;i++){const x=((hsh(i+40)*W*1.6-cam*.1)%(W*1.6)+W*1.6)%(W*1.6)-40,y=118+hsh(i+70)*40;ctx.fillStyle=`rgba(255,210,120,${.4+.3*Math.sin(t*2+i)})`;ctx.fillRect(x|0,y|0,1,1);}}
-  if(['beach','island','lake','river','wetland'].includes(T)){for(let r=0;r<14;r++){const y=GY-58+r*4.2,w=(6+r*3)*(0.6+0.4*Math.sin(t*3+r));ctx.fillStyle=`rgba(252,248,210,${.45-r*.025})`;ctx.fillRect(393-w/2+Math.sin(t*2+r)*3,y,w,1);}
-    for(let i=0;i<2;i++){const x=((i*260-cam*.3+t*8)%600+600)%600-60;glow(x+15,GY-48,18,'rgba(255,190,80,A)',.5);}}
-  // monuments illuminés aux couleurs du pays (son & lumière)
-  {const sp=330,off=cam*.32,i0=Math.floor(off/sp)-1;for(let i=i0;i<i0+4;i++){const x=i*sp-off+60;if(x<-200||x>W+40)continue;const c=cols[(Math.floor(t*.5)+i)%cols.length]||'#f8d878',[r,g,b]=[1,3,5].map(o=>parseInt(c.slice(o,o+2),16));
-    glow(x+80,GY-30,95,`rgba(${r},${g},${b},A)`,.16);glow(x+80,GY-6,70,'rgba(255,220,140,A)',.18);
-    ctx.fillStyle=`rgba(${r},${g},${b},.22)`;ctx.beginPath();ctx.moveTo(x+60,GY);ctx.lineTo(x+20+Math.sin(t*.8+i)*30,40);ctx.lineTo(x+34+Math.sin(t*.8+i)*30,40);ctx.closePath();ctx.fill();
-    ctx.beginPath();ctx.moveTo(x+100,GY);ctx.lineTo(x+126+Math.cos(t*.7+i)*30,40);ctx.lineTo(x+140+Math.cos(t*.7+i)*30,40);ctx.closePath();ctx.fill();}}
-  // guirlandes de fête : ampoules aux couleurs du drapeau
-  {const sp=760,off=cam*.85,i0=Math.floor(off/sp)-1;for(let i=i0;i<i0+3;i++){const x=i*sp-off+200;if(x<-260||x>W+20)continue;for(let k=0;k<=12;k++){const u=k/12,bx=x+1+u*220,by=84+2*u*(1-u)*32+2;const c=cols[k%cols.length],[r,g,b]=[1,3,5].map(o=>parseInt(c.slice(o,o+2),16));glow(bx,by,7,`rgba(${r},${g},${b},A)`,.7*(0.6+0.4*Math.sin(t*4+k)));}}}
-  // lanternes, habitants, héros : halos chauds
-  for(const [nx,ny,nr] of lights)glow(nx/RS,ny/RS,nr/RS*1.2,'rgba(255,200,110,A)',.22);
-  ctx.globalCompositeOperation='source-over';
-  // vignette douce
-  const v=ctx.createRadialGradient(W/2,HH/2,HH*.45,W/2,HH/2,W*.62);v.addColorStop(0,'rgba(0,0,30,0)');v.addColorStop(1,'rgba(0,0,30,.35)');ctx.fillStyle=v;ctx.fillRect(0,0,W,HH);
-  ctx.restore();
+  if(['beach','island','lake','river','wetland'].includes(T)){for(let r=0;r<10;r++){const y=GY-50+r*4,w=(6+r*3)*(0.6+0.4*Math.sin(t*3+r));ctx.fillStyle=`rgba(252,248,210,${.35-r*.025})`;ctx.fillRect(393-w/2+Math.sin(t*2+r)*3,y,w,1);}}
+  // guirlandes : ampoules aux couleurs du drapeau
+  {const sp=760,off=cam*.85,i0=Math.floor(off/sp)-1;for(let i=i0;i<i0+3;i++){const x=i*sp-off+200;if(x<-260||x>W+20)continue;for(let k=0;k<=12;k++){const u=k/12,bx=x+1+u*220,by=84+2*u*(1-u)*32+2;const c=cols[k%cols.length],[r,g,b]=rgbOf(c);glow(bx,by,6,`rgba(${r},${g},${b},A)`,.6*(0.6+0.4*Math.sin(t*4+k)));}}}
+  ctx.globalCompositeOperation='source-over';ctx.restore();
   drawMoon(t);
 }
 function drawDusk(){const g=ctx.createLinearGradient(0,0,0,NH);g.addColorStop(0,'rgba(248,88,40,.28)');g.addColorStop(.7,'rgba(248,160,68,.12)');g.addColorStop(1,'rgba(248,120,88,0)');ctx.fillStyle=g;ctx.fillRect(0,0,NW,NH);}

@@ -1,6 +1,6 @@
 # Afrika Odyssey
 
-Jeu rétro 8-bit (style NES) à travers **55 pays d'Afrique** et **20 pays bonus** : runner infini ou aventure en plateforme, 600 lieux réels, boss, mondes de nuit, une musique par pays.
+Jeu rétro 8-bit (style NES) à travers **55 pays d'Afrique** et **20 pays bonus** : runner infini ou aventure en plateforme, 600+ lieux réels, boss, mondes de nuit, une musique par pays.
 
 - **Web** : site statique (PWA hors ligne) généré dans `dist/`.
 - **Android** : application Capacitor `com.heykelh.afrikaodyssey` (cible Android 16 / API 36), publiée sur Google Play.
@@ -41,3 +41,10 @@ Le jeu est écrit en français ; `src/i18n.js` le traduit en anglais (interface,
 
 ## Licences
 Code et graphismes : © heykelh, tous droits réservés. Police « Press Start 2P » : SIL Open Font License 1.1 (`public/fonts/OFL.txt`).
+
+
+## Tests, journal de bord et notifications
+- `npm test` : tests automatiques (runner, aventure, tous les lieux jour/nuit, bonus, personnage, résistance aux erreurs). Lancés aussi sur GitHub à chaque push dans Chromium et WebKit (Safari iPhone).
+- Journal de bord intégré (erreurs, gels, perf) et bouton « SIGNALER UN BUG » dans AIDE.
+- Notifications de sessions de la version web : voir `docs/NOTIFICATIONS-ET-LOGS.md`.
+- Ajouter des lieux détaillés : `docs/AJOUTER-UN-LIEU.md`.

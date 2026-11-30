@@ -156,7 +156,7 @@ td.n{text-align:right;white-space:nowrap}
 
 <section id="title" class="screen on"><div class="center"><div style="text-align:center;max-width:680px">
   <h1 class="logo">AFRIKA<br><span>ODYSSEY</span></h1>
-  <p class="tag">55 PAYS + 20 PAYS BONUS · 600 LIEUX<br>DEUX FAÇONS DE VOYAGER · JAMAIS DEUX FOIS LE MÊME</p>
+  <p class="tag">55 PAYS + 20 PAYS BONUS · 600+ LIEUX<br>DEUX FAÇONS DE VOYAGER · JAMAIS DEUX FOIS LE MÊME</p>
   <div class="btns" style="flex-direction:column;align-items:center">
     <button class="btn big red" data-go="play" id="playBtn">▶ RUNNER<small class="sub">course infinie de pays en pays</small></button>
     <button class="btn big blue" data-go="adv" id="advBtn">▶ AVENTURE<small class="sub">plateforme · prends ton temps dans chaque pays</small></button>
@@ -185,12 +185,18 @@ td.n{text-align:right;white-space:nowrap}
       <div class="btns"><button class="btn ghost" id="tryBtn">ESSAYER UNE TENUE</button><button class="btn ghost" id="baseBtn">TENUE DE BASE</button><button class="btn" id="suitBtn">★ ARMURE SOLAIRE</button></div></div>
     <div>
       <div class="lbl">PRÉNOM</div><input type="text" id="nameIn" maxlength="10" autocomplete="off">
+      <div class="lbl">PERSONNAGE</div><div class="row" id="sexRow"></div>
       <div class="lbl">PEAU</div><div class="row" id="skinRow"></div>
       <div class="lbl">COIFFURE</div><div class="row" id="hairRow"></div>
       <div class="lbl">CHEVEUX</div><div class="row" id="hairColRow"></div>
       <div class="lbl">YEUX</div><div class="row" id="eyesRow"></div>
-      <div class="lbl">BARBE</div><div class="row" id="beardRow"></div>
-      <div class="lbl">T-SHIRT</div><div class="row" id="teeRow"></div>
+      <div id="beardBox"><div class="lbl">BARBE</div><div class="row" id="beardRow"></div></div>
+      <div class="lbl">ACCESSOIRE</div><div class="row" id="accRow"></div>
+      <div class="lbl">HAUT</div><div class="row" id="topRow"></div>
+      <div class="lbl">COULEUR DU HAUT</div><div class="row" id="teeRow"></div>
+      <div class="lbl">BAS</div><div class="row" id="pantsRow"></div>
+      <div class="lbl">CHAUSSURES</div><div class="row" id="shoesRow"></div>
+      <div class="btns" style="justify-content:flex-start"><button class="btn ghost" id="rndBtn">🎲 ALÉATOIRE</button></div>
       <div class="btns" style="justify-content:flex-start;margin-top:18px"><button class="btn green" data-go="title">C’EST MOI !</button></div>
     </div>
   </div>
@@ -228,6 +234,8 @@ td.n{text-align:right;white-space:nowrap}
     <li>Le PASSEPORT garde tes tampons, les lieux découverts et les souvenirs. Les nouveaux pays sortent plus souvent tant que tu ne les as pas vus.</li>
   </ul>
   <p class="small">55 pays : les 54 États d’Afrique et La Réunion. Plus 20 PAYS BONUS : royaumes historiques (Kemet, Koush, Carthage, Aksoum, Ghana, Mali, Songhaï, Grand Zimbabwe, Kongo, Dahomey, Bénin-Edo, Ashanti, Kanem-Bornou, Kilwa, Zoulou), le pays massaï, le Sahara, royaumes de légende (Saba, Prêtre Jean) et Soléya, pays imaginaire créé pour le jeu : son boss est le griot-robot géant, et la première visite débloque l’ARMURE DE GARDIEN SOLAIRE (à enfiler dans MON PERSO, pour planer en gardant A appuyé). Les bannières des royaumes anciens sont imaginées. Musiques jouées par le jeu dans l’esprit des styles de chaque pays (pas des enregistrements).</p>
+  <div class="btns"><button class="btn ghost" id="bugBtn">🐞 SIGNALER UN BUG</button><button class="btn ghost" id="statsBtn">📊 STATS ANONYMES : OUI</button></div>
+  <p class="small" id="verTxt"></p>
 </div></div></section>
 
 <section id="shop" class="screen"><div class="panel">
@@ -235,7 +243,7 @@ td.n{text-align:right;white-space:nowrap}
   <h2>★ BOUTIQUE</h2>
   <p class="small">Aperçu de l’offre : le paiement n’est pas encore branché. Dans cette version de test, tout est déjà débloqué.</p>
   <div class="offer"><span class="price">4,99 €</span><h3>PASSEPORT OR · ACHAT UNIQUE</h3>
-   <ul class="small" style="color:#fcfcfc"><li>Les 55 pays et les 20 pays bonus dans la course (gratuit : 20 pays tirés au hasard), l’album complet des 600 lieux, le mode Aventure illimité</li><li>RADIO AFRIKA : le juke-box des 54 musiques, à écouter hors jeu</li><li>Album de cartes postales pixel de chaque lieu visité, avec sa fiche</li><li>Zéro publicité, pour toujours</li></ul></div>
+   <ul class="small" style="color:#fcfcfc"><li>Les 55 pays et les 20 pays bonus dans la course (gratuit : 20 pays tirés au hasard), l’album complet des 600+ lieux, le mode Aventure illimité</li><li>RADIO AFRIKA : le juke-box des 54 musiques, à écouter hors jeu</li><li>Album de cartes postales pixel de chaque lieu visité, avec sa fiche</li><li>Zéro publicité, pour toujours</li></ul></div>
   <div class="shopgrid">
    <div class="offer"><span class="price">1,99 €</span><h3>TENUES DE FÊTE</h3><p class="small">Une 2e tenue par pays, pour les grandes fêtes : Timkat, Durbar, Umhlanga, Tabaski, grand mariage…</p></div>
    <div class="offer"><span class="price">1,99 €</span><h3>MA FAMILLE</h3><p class="small">Jusqu’à 4 personnages (toi, tes enfants, tes amis), chacun avec ses stats.</p></div>

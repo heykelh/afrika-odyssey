@@ -31,14 +31,16 @@ function osc(t,f,dur,o={}){
   if(o.sl){os.frequency.setValueAtTime(f*o.sl,t);os.frequency.exponentialRampToValueAtTime(f,t+.045);}else os.frequency.setValueAtTime(f,t);
   if(o.f2)os.frequency.exponentialRampToValueAtTime(Math.max(20,o.f2),t+(o.ft||dur));
   if(o.det)os.detune.value=o.det;
-  let node=os;
-  if(o.vib){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=o.vib;lg.gain.value=f*(o.vd||.012);l.connect(lg);lg.connect(os.frequency);l.start(t);l.stop(t+dur+.3);}
-  if(o.lp||o.bp||o.hp){const fl=c.createBiquadFilter();fl.type=o.lp?'lowpass':o.bp?'bandpass':'highpass';const fv=o.lp||o.bp||o.hp;fl.frequency.setValueAtTime(fv,t);if(o.fe)fl.frequency.exponentialRampToValueAtTime(Math.max(60,o.fe),t+(o.fet||dur));fl.Q.value=o.q||1;node.connect(fl);node=fl;}
+  let node=os;const all=[os,g];AU.voices=(AU.voices||0)+1;
+  if(o.vib){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=o.vib;lg.gain.value=f*(o.vd||.012);l.connect(lg);lg.connect(os.frequency);l.start(t);l.stop(t+dur+.3);all.push(l,lg);}
+  if(o.lp||o.bp||o.hp){const fl=c.createBiquadFilter();fl.type=o.lp?'lowpass':o.bp?'bandpass':'highpass';const fv=o.lp||o.bp||o.hp;fl.frequency.setValueAtTime(fv,t);if(o.fe)fl.frequency.exponentialRampToValueAtTime(Math.max(60,o.fe),t+(o.fet||dur));fl.Q.value=o.q||1;node.connect(fl);node=fl;all.push(fl);}
   const a=o.a||.004,gv=o.g||.2,sus=o.s||0;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gv,t+a);
   if(sus>0){g.gain.setValueAtTime(gv*sus,t+Math.max(a,dur-.02));}
   g.gain.exponentialRampToValueAtTime(.0008,t+dur+(o.r||.04));
-  node.connect(g);g.connect(o.dest||AU.music);if(o.rv)g.connect(AU.rev);if(o.ec){const eg=c.createGain();eg.gain.value=o.ec;g.connect(eg);eg.connect(echoBus());}
+  node.connect(g);g.connect(o.dest||AU.music);if(o.rv)g.connect(AU.rev);if(o.ec){const eg=c.createGain();eg.gain.value=o.ec;g.connect(eg);eg.connect(echoBus());all.push(eg);}
+  // libère tous les nœuds à la fin de la note (évite la saturation audio sur iPhone / Safari)
+  os.onended=()=>{AU.voices--;for(const n of all)try{n.disconnect();}catch(e){}};
   os.start(t);os.stop(t+dur+(o.r||.04)+.05);
 }
 function nz(t,dur,o={}){
@@ -46,10 +48,12 @@ function nz(t,dur,o={}){
   const fl=c.createBiquadFilter();fl.type=o.type||'bandpass';fl.frequency.value=o.f||3000;fl.Q.value=o.q||1;
   const g=c.createGain();g.gain.setValueAtTime(o.g||.2,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
   s.connect(fl);fl.connect(g);g.connect(o.dest||AU.music);if(o.rv)g.connect(AU.rev);
+  AU.voices=(AU.voices||0)+1;s.onended=()=>{AU.voices--;try{s.disconnect();fl.disconnect();g.disconnect();}catch(e){}};
   s.start(t,Math.random()*.5);s.stop(t+dur+.02);
 }
 // ---------- instruments mélodiques ----------
-function inst(name,t,m,dur,v=1){
+const MAXV=/iPhone|iPad|iPod|Macintosh.*Mobile/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform))?70:140;
+function inst(name,t,m,dur,v=1){if((AU.voices||0)>MAXV){AU.dropped=(AU.dropped||0)+1;return;}
   const f=mf(m+AU.pitch);dur=Math.max(.05,dur);
   if(sigInst(name,t,f,dur,v,m))return;
   switch(name){
@@ -85,7 +89,7 @@ function inst(name,t,m,dur,v=1){
   }
 }
 // ---------- percussions ----------
-function drum(k,ch,t){
+function drum(k,ch,t){if((AU.voices||0)>MAXV+20){AU.dropped=(AU.dropped||0)+1;return;}
   const A=ch===ch.toUpperCase()&&ch!=='.'&&/[A-Z]/.test(ch)?1.3:1;
   switch(k){
     case 'k':osc(t,150,.22,{f2:45,ft:.12,g:.85*A});break;
@@ -116,6 +120,7 @@ function drum(k,ch,t){
 function auPlay(country,immediate,place=0,scn=null){
   auInit();if(!AU.ctx)return;
   const s=buildStyle(country,place,scn);if(scn)auAmb(scn);echoBus();AU.echoD.delayTime.setValueAtTime(Math.min(.9,60/s.m.b*.75),AU.ctx.currentTime);
+  if(AU.star){AU.preStar=s;return;}
   if(!AU.style||immediate){AU.style=s;AU.step=0;AU.bar=0;AU.nt=AU.ctx.currentTime+.06;}
   else AU.next=s;
   if(!AU.timer)AU.timer=setInterval(auTick,25);

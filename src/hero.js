@@ -1,10 +1,17 @@
 // ===================== PERSONNAGE =====================
 const SKINS=['#f6d0b1','#e5b48a','#c98b5a','#a8693e','#8a5230','#6b3d22','#4a2a17'];
-const HAIRS=[['court','Court'],['afro','Afro'],['tresses','Tresses'],['locks','Locks'],['chignon','Chignon'],['crete','Crête'],['chauve','Chauve']];
-const HAIRCOL=['#1b120c','#4a2e1a','#8a5a2b','#d9a441','#c0392b','#ececec','#6a4cff'];
+const HAIRS=[['court','Court'],['afro','Afro'],['tresses','Tresses'],['locks','Locks'],['chignon','Chignon'],['crete','Crête'],['chauve','Chauve'],
+ ['degrade','Dégradé'],['waves','Waves'],['vanilles','Vanilles'],['puffs','Afro puffs'],['bantu','Bantu knots'],['nattes','Nattes'],['boxbraids','Box braids'],['long','Longs'],['queue','Queue de cheval'],['carre','Carré']];
+const HAIRCOL=['#1b120c','#4a2e1a','#8a5a2b','#d9a441','#c0392b','#ececec','#6a4cff','#7a1f3d','#f0d080','#e05090','#2e86de','#9a9a9a'];
 const EYES=[['normal','Normal'],['joie','Joyeux'],['lunettes','Lunettes'],['soleil','Lunettes de soleil']];
 const TEES=['#ff6b35','#2ec4b6','#e71d36','#7b2cbf','#ffbe0b','#3a86ff','#06d6a0','#f15bb5'];
-const DEFAULT_LOOK={skin:3,hair:1,hairCol:0,eyes:0,beard:0,tee:0,name:'Kofi'};
+const DEFAULT_LOOK={skin:3,hair:1,hairCol:0,eyes:0,beard:0,tee:0,name:'Kofi',sex:0,top:0,pants:0,shoes:0,acc:0};
+const SEXES=[[0,'Homme'],[1,'Femme']];
+const BEARDS=[[0,'Sans'],[1,'Barbe'],[2,'Moustache'],[3,'Bouc'],[4,'Barbe courte']];
+const ACCS=[['none','Aucun'],['boucles','Boucles d’oreilles'],['creoles','Créoles'],['collier','Collier de perles'],['casquette','Casquette'],['bandeau','Bandeau'],['foulard','Foulard']];
+const TOPS=[['tee','T-shirt'],['maillot','Maillot'],['debardeur','Débardeur'],['sweat','Sweat'],['crop','Haut court'],['robe','Robe']];
+const PANTS=['#2058c0','#1b1b1b','#f2f2f2','#c8a070','#2e7d32','#7b2cbf','#c0392b','#f8b800'];
+const SHOES=['#e40058','#fcfcfc','#1b1b1b','#f8b800','#3cbcfc','#8c5028','#00a800'];
 const BASE_OUTFIT={t:'base',c:['#ff6b35','#2058c0','#ffffff'],hat:'none',pat:'plain',acc:'none'};
 
 function patFill(c,pat,cols,x,y,w,h){
@@ -127,5 +134,6 @@ function drawHat(c,h,col,o){
     case 'mane':c.fillStyle='#f3e3b3';for(let i=-7;i<=7;i++){c.beginPath();c.ellipse(i*.9,-28+Math.abs(i)*.3,1,7+Math.abs(i)*.35,0,0,7);c.fill();}c.fillStyle='#c0392b';c.fillRect(-5.4,-32,11,1.6);break;
   }
 }
-function shade(hex,p){if(!hex||hex[0]!=='#')return hex;let n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(p<0?v*(1+p):v+(255-v)*p)));return '#'+((1<<24)|(f(r)<<16)|(f(g)<<8)|f(b)).toString(16).slice(1);}
-function mix(a,b,t){const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);const r=Math.round((pa>>16)*(1-t)+(pb>>16)*t),g=Math.round((pa>>8&255)*(1-t)+(pb>>8&255)*t),bl=Math.round((pa&255)*(1-t)+(pb&255)*t);return '#'+((1<<24)|(r<<16)|(g<<8)|bl).toString(16).slice(1);}
+function shade(hex,p){if(!hex||hex[0]!=='#')return hex;hex=hex6(hex);let n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(p<0?v*(1+p):v+(255-v)*p)));return '#'+((1<<24)|(f(r)<<16)|(f(g)<<8)|f(b)).toString(16).slice(1);}
+function hex6(h){return typeof h==='string'&&/^#[0-9a-f]{3}$/i.test(h)?'#'+h[1]+h[1]+h[2]+h[2]+h[3]+h[3]:h;}
+function mix(a,b,t){a=hex6(a);b=hex6(b);const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);const r=Math.round((pa>>16)*(1-t)+(pb>>16)*t),g=Math.round((pa>>8&255)*(1-t)+(pb>>8&255)*t),bl=Math.round((pa&255)*(1-t)+(pb&255)*t);return '#'+((1<<24)|(r<<16)|(g<<8)|bl).toString(16).slice(1);}

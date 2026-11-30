@@ -112,7 +112,8 @@ function updateAdv(dt){
   if(G.warp){updWarp(dt);G.t+=dt;return;}
   const A=G.A,p=G.p;G.t+=dt;G.totalT+=dt;G.layerT+=dt;if(G.fade>0)G.fade-=dt;if(G.wipe>0)G.wipe-=dt;
   if(G.pop){G.pop.t+=dt;if(G.pop.t>2.2)G.pop=null;}if(G.evBan){G.evBan.t+=dt;if(G.evBan.t>2.6)G.evBan=null;}
-  for(const k of PWK)if(G.pw[k]>0){G.pw[k]-=dt;if(G.pw[k]<=0){G.pw[k]=0;floatText(p.x-G.dist,p.y-50,'FIN : '+POW[k][1]);}}
+  for(const k of PWK)if(G.pw[k]>0){G.pw[k]-=dt;if(G.pw[k]<=0){G.pw[k]=0;if(k==='afrika')endAfrika();floatText(p.x-G.dist,p.y-50,'FIN : '+POW[k][1]);}}
+  if(G.pw.afrika>0)afrikaTick(p.x-G.dist,p.y);
   if(G.partyT>0){G.partyT-=dt;if(G.partyT<=0)auMood('normal');}
   if(G.cauriRain>0&&Math.random()<.5){G.cauriRain--;A.coins.push({x:p.x+rnd(-140,240),y:-10,fall:1,vy:rnd(70,120)});}
   tickWeather(dt,G.partyT>0?null:G.wx);
@@ -222,7 +223,7 @@ function bumpBlock(s){
     if(c==='warp'){openPortal(s.x+s.w/2+60);return;}
     if(c==='coin'){G.A.coins.push({x:s.x+s.w/2,y:s.y-10,pop:1,vy:-260});sfx('blockcoin');}
     else if(c==='heart'){G.A.pows.push({x:s.x+s.w/2,y:s.y-16,k:'heart'});sfx('powup');floatText(s.x-G.dist,s.y-20,'BLOC SECRET !','#58f898');}
-    else{G.A.pows.push({x:s.x+s.w/2,y:s.y-16,k:pick(['magnet','x2','shield','fever','heart'])});sfx('powup');}}
+    else{G.A.pows.push({x:s.x+s.w/2,y:s.y-16,k:Math.random()<.12?'afrika':pick(['magnet','x2','shield','fever','heart'])});sfx('powup');}}
   else if(s.k==='brick'){s.broken=true;sfx('stomp');G.score+=50;for(let i=0;i<8;i++)G.parts.push({x:s.x-G.dist+9,y:s.y+9,vx:rnd(-80,80),vy:rnd(-220,-60),life:.8,col:s.mat,s:3,g:1});}
   else sfx('bump');
 }
@@ -255,7 +256,7 @@ function renderAdv(){
   for(const pt of A.portals){const x=pt.x-G.dist;if(x<-60||x>W+60)continue;drawPortalGate(ctx,x,GY,pt.co,t,pt.s*.8);}
   for(const cp of A.compasses){if(cp.got)continue;const x=cp.x-G.dist,by=cp.y+Math.sin(t*3)*3;C(ctx,x,by,13,'rgba(60,188,252,.45)');emoji(ctx,'🧭',x,by,18);}
   for(const it of A.items){if(it.got)continue;const x=it.x-G.dist,by=it.y+Math.round(Math.sin(t*3)*3);C(ctx,x,by,15,'rgba(248,216,120,.45)');emoji(ctx,BY[it.cc].items[it.idx][0],x,by,22);}
-  for(const w of A.pows){if(w.got)continue;const x=w.x-G.dist,by=w.y+Math.round(Math.sin(t*4)*2);C(ctx,x,by,11,'#58f898');C(ctx,x,by,9,'#004058');emoji(ctx,POW[w.k][0],x,by+.5,13);}
+  for(const w of A.pows){if(w.got)continue;const x=w.x-G.dist,by=w.y+Math.round(Math.sin(t*4)*2);powIcon(ctx,w.k,x,by,t);}
   ctx.restore();ctx.setTransform(1,0,0,1,0,0);
   if(sc.s&&!sc.n)drawDusk();
   if(sc.n){const L=[[(G.p.x-G.dist)*RS,(G.p.y-16)*RS,G.pw.giant>0?84:64]];for(const l of A.lanterns)L.push([(l.x-G.dist)*RS,(GY-42)*RS,40]);for(const n of A.npcs)L.push([(n.x-G.dist)*RS,(GY-16)*RS,26]);for(const g of A.gongs)L.push([(g.x-G.dist)*RS,(GY-42)*RS,30]);
@@ -263,7 +264,7 @@ function renderAdv(){
   // passe native
   for(const s of A.solids){if(s.k==='ground'||s.k==='hidden'||s.broken)continue;const x=(s.x-G.dist)*RS;if(x<-20||x>NW+10)continue;const bc=blockCanvas(s.k==='q'||s.k==='warpq'?s.k:s.k==='used'?'used':'brick',s.mat);ctx.drawImage(bc,Math.round(x),Math.round(s.y*RS-(s.bump>0?3:0)));if((s.k==='q'||s.k==='warpq')&&Math.floor(t*3)%2)R(ctx,Math.round(x)+2,Math.round(s.y*RS)+2,2,2,'#fcfcfc');}
   for(const d of A.drums){const x=(d.x-G.dist)*RS;if(x<-20||x>NW+10)continue;const mc=mobCanvas('drum',0);ctx.drawImage(mc,Math.round(x),Math.round(GY*RS)-mc.height+1);if(d.hit||d.spring){ctx.fillStyle=d.spring?'#58f898':'#f8b800';ctx.fillRect(Math.round(x)+mc.width/2-1,Math.round(GY*RS)-mc.height-5+(Math.floor(t*4)%2),3,3);}}
-  for(const c of A.coins){if(c.got)continue;const x=(c.x-G.dist)*RS;if(x<-10||x>NW+10)continue;const cc=cauriCanvas();ctx.drawImage(cc,Math.round(x-cc.width/2),Math.round(c.y*RS-cc.height/2+(Math.floor(t*4+c.x)%2)));}
+  for(const c of A.coins){if(c.got)continue;const x=(c.x-G.dist)*RS;if(x<-10||x>NW+10)continue;drawCauri(ctx,x,c.y*RS,t,c.x);}
   for(const e of A.enemies){const x=(e.x-G.dist)*RS;if(x<-40||x>NW+20)continue;if(!e.alive&&e.squash<=0)continue;const m=MOB[e.k],mc=mobCanvas(e.k,e.alive?Math.floor(t*(e.fly?6:6)):0);
     if(e.alive&&!e.fly){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(Math.round(x)+1,Math.round(GY*RS),mc.width-2,2);ctx.fillRect(Math.round(x)+3,Math.round(GY*RS)+2,mc.width-6,1);}
     ctx.save();const yb=e.fly?e.y*RS+mc.height/2:e.y*RS+1;ctx.translate(Math.round(x)+(e.vx>0?mc.width:0),Math.round(yb));ctx.scale(e.vx>0?-1:1,e.alive?1:.35);ctx.drawImage(mc,0,-mc.height);ctx.restore();
@@ -279,6 +280,7 @@ function renderAdv(){
   if(G.boss&&G.boss.st!=='wait'&&G.boss.st!=='gone'){const b=G.boss;drawBossNative(b,(b.x-G.dist)*RS,b.y*RS,t);drawBossFx(b);}
   else if(G.boss&&G.boss.st==='wait'){const b=G.boss;const x=(b.x-G.dist)*RS;if(x<NW+40){drawBossNative({...b,act:['tired'],inv:0},x,b.y*RS,t);}}
   for(const n of A.npcs){const x=(n.x-G.dist)*RS;if(x<-30||x>NW+20)continue;const sp=heroSprite(n.look,G.co.npcOut||G.co.out,'stand');if(G.co.c==='sol'){ctx.setTransform(RS,0,0,RS,0,0);drawDrone(ctx,n.x-G.dist+(n.face<0?-14:14),GY-58+Math.sin(t*3+n.x)*3,t);ctx.setTransform(1,0,0,1,0,0);}ctx.save();ctx.translate(Math.round(x)+(n.face<0?12:-12),Math.round(GY*RS)-33);ctx.scale(n.face<0?-1:1,1);ctx.drawImage(sp,0,0);ctx.restore();if(Math.abs(G.p.x-n.x)<70&&Math.floor(t*3)%2)txt('!',Math.round(x),Math.round(GY*RS)-44,'#f8b800','center');}
+  if(G.pw.afrika>0)drawAfrikaFX((G.p.x-G.dist)*RS,(G.p.y-14)*RS,t);
   const p=G.p;if(!warpHideHero()&&!(p.inv>0&&Math.floor(p.inv*12)%2)){const fr=!p.ground?'jump':Math.abs(p.vx)>10?'r'+(Math.floor(p.ph/2.6)%4):'stand';const sp=heroSprite(SAVE.look,heroOut(),p.mount?'stand':fr),hx=Math.round((p.x-G.dist)*RS);let lift=0;
     if(p.mount){const mc=mobCanvas(p.mount.k,Math.abs(p.vx)>10?Math.floor(t*10):0);lift=Math.round(mc.height*.6);ctx.save();ctx.translate(hx+(p.face>0?mc.width/2:-mc.width/2),Math.round(p.y*RS)-mc.height+1);ctx.scale(p.face>0?-1:1,1);ctx.drawImage(mc,0,0);ctx.restore();}
     const gs=G.pw.giant>0?1.6:1;ctx.save();ctx.translate(hx+(p.face<0?12*gs:-12*gs),Math.round(p.y*RS)-Math.round(33*gs)-lift);ctx.scale(p.face<0?-gs:gs,gs);ctx.drawImage(sp,0,0);ctx.restore();

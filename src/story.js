@@ -280,7 +280,7 @@ re:{it:[['🌿','Vanille Bourbon'],['🥁','Roulèr du maloya'],['🍛','Rougail
  ['mountain','Cirque de Mafate',[['mountain','Cirque de Mafate']],'Mafate, cirque sans route : on y va à pied. Un rougail saucisse t’attend au gîte.','a=goat'],
  ['mountain','Piton de la Fournaise',[['volcano','Piton de la Fournaise']],'Le Piton de la Fournaise, l’un des volcans les plus actifs du monde.']]}
 };
-for(const co of COUNTRIES){const s=STORY[co.c]||{it:co.items,ch:co.ch8};co.items=s.it;co.ch=[...s.ch,...(STORY2[co.c]||[])].map(([t,p,mon,txt,o=''])=>({t,p,mon,txt,n:/\bn\b/.test(o),s:/\bs\b/.test(o),f:/\bf\b/.test(o),a:(o.match(/a=([\w,]+)/)||[,''])[1].split(',').filter(Boolean)}));}
+for(const co of COUNTRIES){const s=STORY[co.c]||{it:co.items,ch:co.ch8};co.items=s.it;co.ch=[...s.ch,...(STORY2[co.c]||[])].map(([t,p,mon,txt,o=''])=>({t,p,p0:p,mon,txt,n:/\bn\b/.test(o),s:/\bs\b/.test(o),f:/\bf\b/.test(o),a:(o.match(/a=([\w,]+)/)||[,''])[1].split(',').filter(Boolean)}));}
 
 // ---------- lieu culte à la première visite + vrais safaris ----------
 const ICON={eg:1,ke:2,tz:3,ma:2,tn:2,dz:3,ly:1,sd:2,mr:1,ml:3,ne:2,sn:1,gm:2,gw:2,gn:3,gh:3,bj:2,cv:2,td:2,cm:2,cf:1,ga:1,st:3,cg:2,cd:3,ao:1,ss:2,ug:2,rw:3,bi:2,et:2,dj:1,mw:3,mz:2,zm:2,zw:4,bw:1,na:3,za:1,ls:1,sz:3,km:1,mg:3,mu:3,sc:3,re:3,msi:2};

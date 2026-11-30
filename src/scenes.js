@@ -57,10 +57,17 @@ const SCN={
 };
 function sceneOf(co,i){
  const ch=co.ch[Math.max(0,Math.min(co.ch.length-1,i))],d=SCN[ch.t]||SCN.savanna;
- let sky=co.sky;if(ch.n)sky=['#0c1040','#34488c'];else if(ch.s)sky=['#e8603c','#fcd27a'];else if(ch.t==='forest'||ch.t==='falls')sky=[co.sky[0],mix(co.sky[1],'#cfe8c0',.5)];
- return {...ch,co,sky,gr:d.gr||co.gr,land:d.land,far:d.far,mon:ch.mon,em:co.em,c:co.c};
+ let sky=co.sky;const daySky=(ch.t==='forest'||ch.t==='falls')?[co.sky[0],mix(co.sky[1],'#cfe8c0',.5)]:co.sky;if(ch.n)sky=['#000000','#0c1030'];else if(ch.s)sky=['#e8603c','#fcd27a'];else if(ch.t==='forest'||ch.t==='falls')sky=[co.sky[0],mix(co.sky[1],'#cfe8c0',.5)];
+ return {...ch,co,sky,daySky:ch.n?daySky:null,gr:d.gr||co.gr,land:d.land,far:(ch.sty&&STYLES[ch.sty]&&STYLES[ch.sty].far)||d.far,mon:ch.mon,em:co.em,c:co.c};
 }
-function drawStars(c,t){c.fillStyle='#fff';for(let i=0;i<40;i++){const x=hsh(i)*W,y=hsh(i+50)*130;if((Math.sin(t*2+i)+1)>.4)c.fillRect(x,y,1.4,1.4);}}
+function drawStars(c,t){
+  // voie lactée en diagonale, puis étoiles de tailles différentes qui scintillent (comme les nuits NES)
+  for(let i=0;i<160;i++){const u=hsh(i+900),x=u*W,y=150-u*120+(hsh(i+950)-.5)*34;c.fillStyle=hsh(i+990)<.5?'rgba(120,140,220,.35)':'rgba(200,210,255,.25)';c.fillRect(x|0,y|0,1,1);}
+  for(let i=0;i<70;i++){const x=hsh(i)*W,y=hsh(i+50)*140,tw=(Math.sin(t*(1.2+hsh(i+7)*2)+i)+1)/2,big=hsh(i+20)<.15;
+    c.fillStyle=hsh(i+30)<.2?'#a4e4fc':hsh(i+30)<.35?'#fce0a8':'#fcfcfc';if(tw<.15)continue;
+    if(big&&tw>.5){c.fillRect(x-1,y,3,1);c.fillRect(x,y-1,1,3);}else c.fillRect(x,y,tw>.7?2:1,tw>.7?2:1);}
+  if(Math.floor(t/6)%3===0){const ph=(t%6)/1.2;if(ph<1){c.fillStyle='rgba(255,255,255,.8)';const sx=60+ph*160,sy=20+ph*40;c.fillRect(sx,sy,3,1);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(sx-8,sy-2,8,1);}}
+}
 function drawFarScene(c,sc,cam,t){
  const far=mix(sc.sky[1],shade(sc.gr,-.15),.55),far2=mix(sc.sky[1],shade(sc.gr,-.3),.75);
  for(const k of sc.far){

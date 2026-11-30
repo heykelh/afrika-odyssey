@@ -31,7 +31,7 @@ DEUX FAÇONS DE JOUER
 • RUNNER : une course sans fin. Régulièrement, un portail magique t'emmène dans un nouveau pays tiré au hasard. Jamais deux fois le même voyage.
 • AVENTURE : un vrai jeu de plateforme. Prends ton temps dans chaque pays, traverse ses 8 lieux, parle aux habitants, casse les blocs, trouve les souvenirs cachés et les portails secrets… puis affronte le boss !
 
-600 LIEUX RÉELS
+600+ LIEUX RÉELS
 Les pyramides de Gizeh, l'île de Gorée, le Kilimandjaro, Tombouctou, les chutes Victoria, Lalibela, le lac Rose… Chaque lieu a son décor, ses monuments, ses animaux et sa petite histoire racontée par les habitants.
 
 TA TENUE CHANGE À CHAQUE PAYS

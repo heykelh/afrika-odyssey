@@ -9,3 +9,6 @@ secrets/
 .env.*
 play-service-account*.json
 .DS_Store
+
+dist-test/
+test-results/

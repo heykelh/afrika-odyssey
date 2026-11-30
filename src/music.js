@@ -202,3 +202,16 @@ function playStep(s,i,bar,t){
   // chœur qui répond, dans le final
   if(sec==='F'&&bi%4===3&&(i===0||i===q||i===q*2)){const vw=['voice','voiceo','voicee'][(bi>>2)%3];inst(vw,t,root+12+s.deg(chordDeg+[s.CT[2],s.CT[1],0][i/q|0]),sd*q*.9,.45);}
 }
+
+// ---------- musique de l'amulette MAMA AFRIKA : thème rapide, joyeux, façon « étoile » ----------
+function starStyle(){const base=buildStyle(G&&G.co||COUNTRIES[0],0,null),st=16;
+  const row=seq=>{const r=new Array(st).fill(null);for(const [i,d,len] of seq)r[i]={d,len};return r;};
+  const A1=row([[0,7,2],[2,7,2],[4,9,2],[6,7,1],[7,9,1],[8,11,3],[12,9,2],[14,7,2]]),A2=row([[0,8,2],[2,8,2],[4,10,2],[6,8,1],[7,10,1],[8,12,3],[12,10,2],[14,11,2]]);
+  const B1=row([[0,11,1],[1,11,1],[2,12,2],[4,11,1],[5,9,1],[6,7,2],[8,9,1],[9,9,1],[10,11,2],[12,14,4]]),B2=row([[0,12,1],[1,12,1],[2,11,2],[4,9,1],[5,8,1],[6,7,2],[8,4,2],[10,5,2],[12,7,4]]);
+  const m={b:176,st,sc:'maj',k:52,pr:[0,3,4,3],dr:{k:'x...x...x...x...',s:'....x.......x..x',h:'xxxxxxxxxxxxxxxx',cg:'..s.o...s.o.s.o.',sh:'x.x.x.x.x.x.x.x.'},bs:['synthb','0.0.4.07..0.4.75',0]};
+  const sc=SCALES.maj,n=sc.length,deg=d=>{const o=Math.floor(d/n),i=((d%n)+n)%n;return sc[i]+12*o;};
+  const ch=[0,3,4,3,0,3,4,4],bars=[];
+  for(let b=0;b<4;b++)bars.push({sec:'F',bi:b,ch:ch[b],last:b===3});for(let b=0;b<4;b++)bars.push({sec:'B',bi:b,ch:ch[b+4],last:b===3});
+  return {...base,c:'star',m,st,sc,n,deg,CT:[0,2,4],thA:[A1,A2,A1,A2,A1,A2,A1,A2],thB:[B1,B2,B1,B2,B1,B2,B1,B2],bars,intro:0,sig:{ld:'chip',ct:'whistle',arp:'sebene',pc:'sk'},k:52,night:false,fest:true,typ:'city'};}
+function auStar(on){if(!AU.ctx)return;try{if(on){if(AU.star)return;AU.star=1;AU.preStar=AU.next||AU.style;AU.next=null;AU.style=starStyle();AU.step=0;AU.bar=0;}
+  else{if(!AU.star)return;AU.star=0;const s=AU.preStar;AU.preStar=null;if(s){AU.style=s;AU.step=0;AU.bar=0;}}}catch(e){if(typeof telErr==='function')telErr(e,'auStar');}}
