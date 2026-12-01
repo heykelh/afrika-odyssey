@@ -211,7 +211,7 @@ function updateAdv(dt){
   // portes
   for(const d of A.doors)if(Math.abs(p.x-(d.x+12))<10&&p.y>d.y-30&&p.y<=d.y+1){sfx('door');G.score+=1000;floatText(p.x-G.dist,p.y-50,'+1000','#f8b800');startWarp(d.co,p.x-G.dist,p.y-16,()=>newAdv(d.co,true));return;}
   const fight=G.boss&&(G.boss.st==='intro'||G.boss.st==='act');G.dist+= ((fight?A.ax0-20:clamp(p.x-150,0,A.LW-W))-G.dist)*Math.min(1,dt*(fight?4:8));
-  for(const q of G.parts){q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.g)q.vy+=500*dt;}G.parts=G.parts.filter(q=>q.life>0);
+  if(G.parts.length>1200)G.parts.splice(0,G.parts.length-1200);for(const q of G.parts){q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.g)q.vy+=500*dt;}G.parts=G.parts.filter(q=>q.life>0);
   for(const tx of G.texts){tx.t-=dt;tx.y-=22*dt;}G.texts=G.texts.filter(tx=>tx.t>0);
   if(G.shake>0)G.shake-=dt;
   if(p.ground)G.combo=0;
@@ -264,7 +264,7 @@ function renderAdv(){
   // passe native
   for(const s of A.solids){if(s.k==='ground'||s.k==='hidden'||s.broken)continue;const x=(s.x-G.dist)*RS;if(x<-20||x>NW+10)continue;const bc=blockCanvas(s.k==='q'||s.k==='warpq'?s.k:s.k==='used'?'used':'brick',s.mat);ctx.drawImage(bc,Math.round(x),Math.round(s.y*RS-(s.bump>0?3:0)));if((s.k==='q'||s.k==='warpq')&&Math.floor(t*3)%2)R(ctx,Math.round(x)+2,Math.round(s.y*RS)+2,2,2,'#fcfcfc');}
   for(const d of A.drums){const x=(d.x-G.dist)*RS;if(x<-20||x>NW+10)continue;const mc=mobCanvas('drum',0);ctx.drawImage(mc,Math.round(x),Math.round(GY*RS)-mc.height+1);if(d.hit||d.spring){ctx.fillStyle=d.spring?'#58f898':'#f8b800';ctx.fillRect(Math.round(x)+mc.width/2-1,Math.round(GY*RS)-mc.height-5+(Math.floor(t*4)%2),3,3);}}
-  for(const c of A.coins){if(c.got)continue;const x=(c.x-G.dist)*RS;if(x<-10||x>NW+10)continue;drawCauri(ctx,x,c.y*RS,t,c.x);}
+  for(const c of A.coins){if(c.got)continue;const x=(c.x-G.dist)*RS;if(x<-10||x>NW+10)continue;drawCauriPx(ctx,x,c.y*RS,t,c.x);}
   for(const e of A.enemies){const x=(e.x-G.dist)*RS;if(x<-40||x>NW+20)continue;if(!e.alive&&e.squash<=0)continue;const m=MOB[e.k],mc=mobCanvas(e.k,e.alive?Math.floor(t*(e.fly?6:6)):0);
     if(e.alive&&!e.fly){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(Math.round(x)+1,Math.round(GY*RS),mc.width-2,2);ctx.fillRect(Math.round(x)+3,Math.round(GY*RS)+2,mc.width-6,1);}
     ctx.save();const yb=e.fly?e.y*RS+mc.height/2:e.y*RS+1;ctx.translate(Math.round(x)+(e.vx>0?mc.width:0),Math.round(yb));ctx.scale(e.vx>0?-1:1,e.alive?1:.35);ctx.drawImage(mc,0,-mc.height);ctx.restore();

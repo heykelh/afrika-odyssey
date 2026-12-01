@@ -7,10 +7,14 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:test": "node scripts/build.mjs --test",
-    "test": "npm run build:test && node tests/e2e.mjs",
+    "test": "npm run test:unit && npm run test:game",
     "serve": "node scripts/serve.mjs",
     "android:sync": "npm run build && npx cap sync android",
-    "android:open": "npx cap open android"
+    "android:open": "npx cap open android",
+    "test:unit": "vitest run",
+    "test:game": "npm run build:test && playwright test",
+    "test:full": "npm run build:test && FULL=1 playwright test",
+    "test:load": "k6 run tests/load/api.k6.js"
   },
   "engines": {
     "node": ">=22"
@@ -23,6 +27,8 @@
   "devDependencies": {
     "@capacitor/cli": "8.6.3",
     "@fontsource/press-start-2p": "5.3.0",
-    "playwright": "1.57"
+    "@playwright/test": "1.57",
+    "fast-check": "^4.11.0",
+    "vitest": "^5.1.2"
   }
 }

@@ -47,7 +47,7 @@ const AFK_PAL={O:'#7c4a00',G:'#00a800',R:'#e8341c',Y:'#f8c800'};
 let AFK_CV=null;function afrikaCanvas(){return AFK_CV||(AFK_CV=bmpCanvas(AFK_BMP,AFK_PAL,true));}
 let CAURI_CV=null;function cauriCanvas(){return CAURI_CV||(CAURI_CV=bmpCanvas(CAURI_BMP,CAURI_PAL,false));}
 // cauri qui tourne sur lui-même (comme une pièce) avec un éclat qui scintille
-function drawCauri(c,x,y,t,seed){const cv=cauriCanvas(),k=(t*5+seed*.37)%4,f=[1,.7,.3,.7][Math.floor(k)],w=Math.max(2,Math.round(cv.width*f)),h=cv.height;
+function drawCauriPx(c,x,y,t,seed){const cv=cauriCanvas(),k=(t*5+seed*.37)%4,f=[1,.7,.3,.7][Math.floor(k)],w=Math.max(2,Math.round(cv.width*f)),h=cv.height;
   c.drawImage(cv,Math.round(x-w/2),Math.round(y-h/2),w,h);
   const gl=(t*1.1+seed*.13)%2.2;if(gl<.18&&f===1){const gx=Math.round(x+2),gy=Math.round(y-h/2+2);c.fillStyle='#fff';c.fillRect(gx,gy-2,1,5);c.fillRect(gx-2,gy,5,1);}}
 const MOBSETS={desert:{st:['rock','pot'],wk:['scorpion','beetle','goat'],fl:['vulture']},oasis:{st:['pot','rock'],wk:['scorpion','goat'],fl:['vulture']},

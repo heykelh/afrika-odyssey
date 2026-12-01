@@ -18,7 +18,7 @@ const js = "(()=>{'use strict';\n" + ORDER.map(f => `// ---- ${f}\n` + readFileS
 const hash = createHash('sha256').update(js).digest('hex').slice(0, 10);
 const jsName = `game.${hash}.js`;
 // build de test (npm run build:test) : expose une API interne pour les tests automatiques (jamais en production)
-const TEST_HOOK = "window.__AO={get G(){return G},SAVE,BY,COUNTRIES,INPUT,startGame,startAdv,newAdv,mkSeg,sceneOf,todScene,getPow,getCoin,heroSprite,AU,TEL,SPR,telState,telErr,show,stOf,pickCountry,HAIRS,ACCS,TOPS,SKINS,TEES,PANTS,SHOES,EYES,BEARDS,HAIRCOL,PWK,auStar,buildStyle};\n";
+const TEST_HOOK = "window.__AO={get G(){return G},get SCREEN(){return SCREEN},get paused(){return paused},set paused(v){paused=v},PX,GY,W,NW,NH,SAVE,BY,COUNTRIES,INPUT,FEATURES,startGame,startAdv,newAdv,mkSeg,sceneOf,todScene,getPow,getCoin,getItem,hurt,endRun,switchTo,update,render,updateAdv,renderAdv,heroSprite,mobCanvas,bossImg,BOSSES,MON,MOB,MOBPAL,MOBSETS,FAUNA,faunaImg,SCN,STYLES,LIEUX,flagCols,POW,PWK,CMILE,TOTPL,plCount,rgbOf,hex6,mix,shade,persist,SCALES,SIG,NORM,afrikaCanvas,cauriCanvas,togglePause,EVENTS,startEvent,spawnChunk,TUTO,openTuto,AU,TEL,SPR,telState,telErr,show,stOf,pickCountry,HAIRS,ACCS,TOPS,SKINS,TEES,PANTS,SHOES,EYES,BEARDS,HAIRCOL,auStar,buildStyle};\n";
 const jsOut = (TEST ? js.slice(0, js.lastIndexOf('})();')) + TEST_HOOK + '})();\n' : js).replace('__APPVER__', hash);
 
 const FONT_CSS = `@font-face{font-family:"Press Start 2P";font-style:normal;font-display:swap;font-weight:400;src:url(fonts/press-start-2p-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -30,7 +30,7 @@ const CSP = ["default-src 'self'", "script-src 'self'", "style-src 'self' 'unsaf
   "font-src 'self'", "connect-src 'self'", "media-src 'self' blob:", "object-src 'none'", "base-uri 'self'", "form-action 'none'",
   "manifest-src 'self'", "worker-src 'self'"].join('; ');
 
-const DESC = 'Afrika Odyssey : jeu rétro 8-bit gratuit à travers 55 pays d’Afrique et 20 pays bonus. Runner infini ou aventure en plateforme, 600+ lieux réels, boss, mondes de nuit, musiques, monuments et tenues traditionnelles.';
+const DESC = 'Afrika Odyssey : jeu rétro 8-bit gratuit à travers 55 pays d’Afrique et 20 pays bonus. Runner infini de pays en pays à travers des portails magiques, 600+ lieux réels, boss, mondes de nuit, musiques, monuments et tenues traditionnelles.';
 const HEAD = `<meta http-equiv="Content-Security-Policy" content="${CSP}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="${SITE}/">

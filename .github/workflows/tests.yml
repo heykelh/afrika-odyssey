@@ -1,5 +1,7 @@
-name: Tests (runner + aventure, Chrome + Safari iPhone)
+name: Tests
 
+# Lancé à chaque push sur main (= chaque déploiement Vercel) et sur chaque pull request.
+# Le job « Tests critiques » sert de Deployment Check Vercel : s'il échoue, la mise en production est bloquée.
 on:
   push:
     branches: [main]
@@ -9,10 +11,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  e2e:
+  critical:
+    name: Tests critiques
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,16 +27,20 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Navigateurs de test (Chromium + WebKit = moteur de Safari / iPhone)
+      - name: Sécurité des dépendances
+        run: npm audit --audit-level=high --omit=dev
+      - name: Tests unitaires, API, sécurité, build (Vitest + fast-check)
+        run: npm run test:unit
+      - name: Navigateurs (Chromium + WebKit = Safari iPhone)
         run: npx playwright install --with-deps chromium webkit
-      - name: Tests de bout en bout
-        run: npm test
-        env:
-          SOAK: '40'
+      - name: Tests du jeu (données, décors, gameplay, bots, stress, perf, compat)
+        run: npm run test:game
       - name: Rapport
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results
-          path: test-results/
+          name: rapport-tests
+          path: |
+            test-results/
+            playwright-report/
           retention-days: 14

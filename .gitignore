@@ -12,3 +12,4 @@ play-service-account*.json
 
 dist-test/
 test-results/
+playwright-report/

@@ -28,6 +28,8 @@ const canGlide=()=>SAVE.suitOn||(G&&G.co&&G.co.c==='sol');
 const PWK=['afrika','magnet','x2','slow','fever','wings','giant','speed'];
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const asc=s=>s.replace(/’/g,"'").replace(/ɛ/g,'e');
+// fonctionnalités activables : le mode AVENTURE est mis de côté (futur contenu payant), son code reste intact
+const FEATURES={adventure:false};
 let G=null,SCREEN='title',paused=false;
 const INPUT={jump:false,down:false,left:false,right:false,run:false,jumpHeld:false};
 
@@ -237,7 +239,7 @@ function update(dt){if(G.warp){updWarp(dt);G.t+=dt;return;}if(G.mode!=='demo')mo
   }
   if(G.ents.length>50||Math.random()<.05){G.ents=G.ents.filter(e=>!e.dead);G.plats=G.plats.filter(pl=>pl.x+pl.w>G.dist-40);G.pits=G.pits.filter(pt=>pt.x+pt.w>G.dist-40);if(G.plan.length>4&&G.pi>2){const k=G.pi-2;G.plan.splice(0,k);G.pi-=k;}}
   while(G.next<G.dist+W+120)spawnChunk();
-  for(const q of G.parts){q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.g)q.vy+=500*dt;}G.parts=G.parts.filter(q=>q.life>0&&q.y<HH+10);
+  if(G.parts.length>1200)G.parts.splice(0,G.parts.length-1200);for(const q of G.parts){q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.g)q.vy+=500*dt;}G.parts=G.parts.filter(q=>q.life>0&&q.y<HH+10);
   for(const tx of G.texts){tx.t-=dt;tx.y-=22*dt;}G.texts=G.texts.filter(tx=>tx.t>0);
   if(G.shake>0)G.shake-=dt;
 }
@@ -306,7 +308,7 @@ function render(){
   {const night=sc.n||(G.ev&&G.ev.k==='night');if(sc.s&&!night)drawDusk();if(night){drawNight(sc,G.dist,t,[[PX*RS,(G.p.y-16)*RS,G.pw.giant>0?84:62]]);drawFireflies(t);}}
   // passe native : cauris, mobs, taxi, héros
   for(const e of G.ents){if(e.dead)continue;const x=(e.x-G.dist)*RS;if(x<-80||x>NW+80)continue;
-    if(e.type==='coin')drawCauri(ctx,x,e.y*RS,t,e.x);
+    if(e.type==='coin')drawCauriPx(ctx,x,e.y*RS,t,e.x);
     else if(e.type==='obst'){const m=MOB[e.k],fr=m.k==='wk'?(e.k==='croc'?Math.floor(t*2.5):Math.floor(t*8)):0,mc=mobCanvas(e.k,fr),s=e.scale||1;if(e.y>=GY-2){ctx.fillStyle='rgba(0,0,0,.5)';const sw=Math.round((mc.width*s+(e.n-1)*(mc.width-2))*.9);ctx.fillRect(Math.round(x)+1,Math.round(GY*RS),sw,2);ctx.fillRect(Math.round(x)+3,Math.round(GY*RS)+2,sw-4,1);}for(let i=0;i<e.n;i++)ctx.drawImage(mc,Math.round(x+i*(mc.width-2))-1,Math.round(e.y*RS)-Math.round(mc.height*s)+1,Math.round(mc.width*s),Math.round(mc.height*s));}
     else if(e.type==='bird'){const mc=mobCanvas(e.k,Math.floor(t*6+e.phase));ctx.drawImage(mc,Math.round(x)-1,Math.round(e.y*RS-mc.height/2));}
   }
@@ -406,7 +408,7 @@ function show(id){if(id!=='tuto')TUTO_THEN=null;else if(!TUTO_ON)renderTuto(TUTO
 function goDemo(){newRun('demo');if(AU.ctx&&AU.ctx.state==='running')auPlay(G.co,true,G.plan[0].z,G.sc);}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;auResume();sfx('click');const g=b.dataset.go;
   if(g==='play'){startGame();return;}
-  if(g==='adv'){startAdv();return;}
+  if(g==='adv'){if(FEATURES.adventure)startAdv();return;}
   if(!G||(G.mode!=='demo'&&(G.ended||g==='title')))goDemo();else if(g==='title'&&AU.ctx&&!AU.style)auPlay(G.co,true);
   show(g);});
 function setPadMode(adv){$('bBl').textContent=tr(adv?'COURIR':'GLISSE');$('keysTxt').textContent=tr(adv?'← → MARCHER · MAJ COURIR · ESPACE SAUT · P PAUSE · M SON':'ESPACE/↑ SAUT · ↓ GLISSE · P PAUSE · M SON');}
@@ -485,7 +487,7 @@ function showResult(r){
     <div class="btns"><button class="btn red" id="rAgain">▶ REPARTIR</button><button class="btn ghost" data-go="map">PASSEPORT</button><button class="btn ghost" data-go="title">MENU</button></div>`;
   const fl=$('rFlags');for(const cc of uniq){const f=flagCanvas(cc,36,24);f.title=BY[cc].n;fl.appendChild(f);}
   trDom(box);
-  $('rAgain').onclick=()=>{sfx('click');LASTMODE==='adv'?startAdv():startGame();};
+  $('rAgain').onclick=()=>{sfx('click');LASTMODE==='adv'&&FEATURES.adventure?startAdv():startGame();};
 }
 document.addEventListener('pointerdown',()=>{auResume();setTimeout(()=>{if(G&&G.mode==='demo'&&AU.ctx&&AU.ctx.state==='running'&&!AU.style)auPlay(G.co,true);},60);},{capture:true});
 $('helpBonus').innerHTML=tr('Bonus : ')+Object.values(POW).map(([e,n])=>iconHTML(e,12,22)+' '+tr(n)).join(' · ');
@@ -572,3 +574,9 @@ function drawAfrikaFX(cx,cy,t){const left=G.pw.afrika;if(!(left>0))return;const 
   for(let k=0;k<NW;k+=6){const c=AFK_COLS[(Math.floor(k/6)+Math.floor(t*12))%3];ctx.fillStyle=c;ctx.fillRect(k,0,6,2);ctx.fillRect(k,NH-2,6,2);}
   for(let i=0;i<10;i++){const sx=(hsh(i)*NW+t*40*(i%2?1:-1))%NW,sy=(hsh(i+5)*NH*.7+t*25)%(NH*.8);if(Math.sin(t*9+i)>0){ctx.fillStyle='#fff';ctx.fillRect(sx|0,sy|0,1,1);ctx.fillRect((sx|0)-1,(sy|0)+1,3,1);ctx.fillRect(sx|0,(sy|0)+2,1,1);}}
   txt('MAMA AFRIKA '+Math.ceil(left),NW/2,NH-30,AFK_COLS[Math.floor(t*8)%3],'center');}
+
+// ---------- mode AVENTURE masqué tant que FEATURES.adventure=false ----------
+if(!FEATURES.adventure){for(const id of ['advBtn','helpAdv'])if($(id))$(id).style.display='none';
+  const tb=document.querySelector('#tutoTabs [data-tt="adv"]');if(tb)tb.style.display='none';
+  $('tagLine').innerHTML=tr('55 PAYS + 20 PAYS BONUS · 600+ LIEUX')+'<br>'+tr('UN PORTAIL, UN NOUVEAU PAYS · JAMAIS DEUX FOIS LE MÊME');
+  for(const k of ['q','warpq','brick','🧭','drum','🐪'])TUTO.obj=TUTO.obj.filter(e=>e[0]!==k);}

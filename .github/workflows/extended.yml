@@ -1,0 +1,60 @@
+name: Tests étendus (nuit)
+
+# Chaque nuit et à la demande : tous les appareils (Firefox, Pixel, iPad, HD, petit écran),
+# 200 parties de robots, partie de 2 h, Lighthouse, test de charge k6 et scan de sécurité OWASP ZAP sur le site en ligne.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  appareils:
+    name: Tous les appareils + tests longs
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit firefox
+      - run: npm run build:test && npx playwright test
+        env: { FULL: '1' }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: rapport-etendu, path: "test-results/\nplaywright-report/", retention-days: 14 }
+
+  lighthouse:
+    name: Lighthouse (perf, SEO, bonnes pratiques)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build
+      - run: npx --yes @lhci/cli@0.15.x autorun
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: lighthouse, path: test-results/lighthouse/, retention-days: 14 }
+
+  charge:
+    name: Charge k6 (site en ligne)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: grafana/setup-k6-action@v1
+      - run: k6 run -e BASE=https://afrika-odyssey.vercel.app tests/load/api.k6.js
+
+  securite:
+    name: Scan OWASP ZAP (site en ligne)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: https://afrika-odyssey.vercel.app
+          allow_issue_writing: false
+          fail_action: false

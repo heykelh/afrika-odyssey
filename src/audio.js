@@ -26,7 +26,7 @@ function auSetVol(){if(!AU.ctx)return;AU.music.gain.value=AU.musicVol*.55*(AU.no
 const mf=m=>440*Math.pow(2,(m-69)/12);
 
 // ---------- briques de synthèse ----------
-function osc(t,f,dur,o={}){
+function osc(t,f,dur,o={}){if(!AU.ctx||AU.ctx.state!=='running')return; // contexte en pause (iPhone avant le 1er toucher, appli en arrière-plan) : on ne crée rien
   const c=AU.ctx,g=c.createGain(),os=c.createOscillator(),ty=o.type||'sine';if(ty[0]==='p')os.setPeriodicWave(pulseWave(ty==='p12'?.125:ty==='p25'?.25:.5));else os.type=ty;
   if(o.sl){os.frequency.setValueAtTime(f*o.sl,t);os.frequency.exponentialRampToValueAtTime(f,t+.045);}else os.frequency.setValueAtTime(f,t);
   if(o.f2)os.frequency.exponentialRampToValueAtTime(Math.max(20,o.f2),t+(o.ft||dur));
@@ -43,7 +43,7 @@ function osc(t,f,dur,o={}){
   os.onended=()=>{AU.voices--;for(const n of all)try{n.disconnect();}catch(e){}};
   os.start(t);os.stop(t+dur+(o.r||.04)+.05);
 }
-function nz(t,dur,o={}){
+function nz(t,dur,o={}){if(!AU.ctx||AU.ctx.state!=='running')return;
   const c=AU.ctx,s=c.createBufferSource();s.buffer=AU.noise;s.playbackRate.value=o.rate||1;
   const fl=c.createBiquadFilter();fl.type=o.type||'bandpass';fl.frequency.value=o.f||3000;fl.Q.value=o.q||1;
   const g=c.createGain();g.gain.setValueAtTime(o.g||.2,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);

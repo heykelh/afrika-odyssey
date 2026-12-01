@@ -19,8 +19,8 @@ const STYLES={
 };
 
 // ---------- façades ----------
-function facade(c,x,w,h,g,S,i,t){
-  const wall=fd(S.walls[Math.floor(hsh(i+11)*S.walls.length)],.08),y=g-h;
+function facade(c,x,w,h,g,S,i,t){i=Math.abs(i);
+  const nW=S.walls.length,wall=fd(S.walls[((Math.floor(Math.abs(hsh(i+11))*nW)%nW)+nW)%nW],.08),y=g-h;
   R(c,x,y,w,h,wall);R(c,x,y,w,2,fd(shade(S.walls[0],-.08),.08));R(c,x+w-2,y,2,h,fd(shade(S.walls[0],-.12),.08));
   if(S.rampart){for(let k=0;k<w-2;k+=6)R(c,x+k,y-4,4,4,wall);}
   // porte cloutée en arc

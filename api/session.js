@@ -51,6 +51,7 @@ function message(b, geo) {
 
 async function notify({ title, text, urgent }) {
   const jobs = [];
+  if (!process.env.NTFY_TOPIC && !process.env.TELEGRAM_BOT_TOKEN && !process.env.DISCORD_WEBHOOK_URL) console.warn('[session] aucun canal de notification configuré');
   if (process.env.NTFY_TOPIC) {
     const server = (process.env.NTFY_SERVER || 'https://ntfy.sh').replace(/\/$/, '');
     const headers = { 'Title': title.replace(/[^\x20-\x7e]/g, '').trim() || 'Afrika Odyssey', 'Tags': urgent ? 'warning' : 'video_game', 'Priority': urgent ? '4' : '3' };
@@ -65,11 +66,20 @@ async function notify({ title, text, urgent }) {
     jobs.push(fetch(process.env.DISCORD_WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ content: `**${title}**\n${text}`.slice(0, 1900), allowed_mentions: { parse: [] } }) }));
   }
-  await Promise.allSettled(jobs);
+  const out = await Promise.allSettled(jobs);
+  for (const r of out) { if (r.status === 'rejected') console.error('[session] envoi échoué :', String(r.reason).slice(0, 200)); else if (r.value && r.value.ok === false) console.error('[session] canal a répondu', r.value.status); }
+  return out;
 }
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  // GET /api/session : diagnostic (aucun secret révélé) pour vérifier le déploiement et la configuration
+  if (req.method === 'GET') {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    return res.status(200).send(JSON.stringify({ ok: true, service: 'afrika-odyssey-session',
+      canaux: { ntfy: !!process.env.NTFY_TOPIC, telegram: !!(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID), discord: !!process.env.DISCORD_WEBHOOK_URL },
+      commit: String(process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7) || null }));
+  }
   if (req.method !== 'POST') return res.status(405).end();
   const ua = String(req.headers['user-agent'] || '');
   if (/bot|crawl|spider|headless|lighthouse|preview/i.test(ua)) return res.status(204).end();

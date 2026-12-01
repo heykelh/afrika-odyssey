@@ -19,6 +19,13 @@ Choisis **un** canal (ou plusieurs) et ajoute ses variables dans **Vercel → Se
 ### Option C — Discord
 Salon → Modifier → Intégrations → Webhooks → copier l’URL → `DISCORD_WEBHOOK_URL`.
 
+### Vérifier que tout marche
+Ouvre `https://afrika-odyssey.vercel.app/api/session` : tu dois voir `{"ok":true,…,"canaux":{"ntfy":true,…}}`.
+- **404 / page introuvable** : la fonction n'est pas déployée → vérifie que le dossier `api/` est bien dans ton dépôt GitHub, puis regarde Vercel → Deployments → dernier déploiement → **Functions** (doit lister `api/session`).
+- **`"ntfy": false`** : la variable `NTFY_TOPIC` n'est pas vue → vérifie qu'elle est cochée pour **Production**, puis **Redeploy**.
+- **`"ntfy": true` mais pas de notif** : vérifie le nom du sujet dans l'appli ntfy (identique, majuscules comprises), puis Vercel → Logs (`[session] …`).
+- Test immédiat : dans le jeu, **AIDE → 🐞 SIGNALER UN BUG**.
+
 ### Ce que contient une notification
 Ville et pays (déduits par Vercel, IP non conservée), appareil et navigateur, durée de la session et temps de jeu, parties runner / aventure (score, pays traversés, cauris, monde atteint), pays découverts, perf (images/s, pire image, voix audio) et les erreurs ou gels éventuels avec l’état du jeu (pays, lieu, n° de pays).
 Trois types : 🎮 session (quand le joueur quitte / change d’appli), ⚠️ bug détecté (immédiat), 🐞 rapport envoyé par le joueur (bouton dans AIDE).
