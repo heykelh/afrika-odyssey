@@ -22,7 +22,9 @@
   "dependencies": {
     "@capacitor/android": "8.6.3",
     "@capacitor/app": "^8.0.0",
-    "@capacitor/core": "8.6.3"
+    "@capacitor/core": "8.6.3",
+    "@capacitor/local-notifications": "8.3.1",
+    "@capgo/native-purchases": "8.11.2"
   },
   "devDependencies": {
     "@capacitor/cli": "8.6.3",

@@ -104,7 +104,7 @@ function newAdv(co,keep){
   const st=stOf(co.c);if(!st.v){G.newFound.push(co.c);setTimeout(()=>{if(G&&G.mode==='adv')floatText(G.p.x-G.dist,G.p.y-62,'NOUVEAU TAMPON !','#58f898');},600);}st.v++;st.pl|=1<<G.A.zi[0];G.cset.add(co.c);G.visited.push(co.c);persist();
   AU.layers=2;auMood('normal');auPlay(co,true,G.A.zi[0],G.sc);if(keep)auStinger(co);
 }
-function startAdv(){if(!SAVE.tutoAdv){SAVE.tutoAdv=1;persist();openTuto('adv',startAdv);return;}LASTMODE='adv';setPadMode(true);INPUT.left=INPUT.right=INPUT.run=false;auResume();const unseen=COUNTRIES.filter(c=>!stOf(c.c).v);newAdv(pick(unseen.length?unseen:COUNTRIES),false);paused=false;show('play');}
+function startAdv(){if(!SAVE.tutoAdv){SAVE.tutoAdv=1;persist();openTuto('adv',startAdv);return;}LASTMODE='adv';setPadMode(true);INPUT.left=INPUT.right=INPUT.run=false;auResume();const open=COUNTRIES.filter(c=>landOpen(c)),unseen=open.filter(c=>!stOf(c.c).v);newAdv(pick(unseen.length?unseen:open),false);paused=false;show('play');}
 // ---------- collisions ----------
 const PW=12,PH=26;
 function solidHit(x0,y0,x1,y1){for(const s of G.A.solids){if(s.k==='hidden'||s.broken||(s.k==='gate'&&!s.closed))continue;if(x1>s.x&&x0<s.x+s.w&&y1>s.y&&y0<s.y+s.h)return s;}return null;}

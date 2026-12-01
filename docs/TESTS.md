@@ -40,3 +40,6 @@ Ensuite, à chaque push : Vercel construit le déploiement, mais ne le met sur `
 
 ## Galerie et HUD (v20)
 - `tests/game/gallery.spec.mjs` : bouton ▶ JOUER, HUD sur son calque `#hudcv` (jamais tramé), nouveau cauri, royaumes d'autrefois sans gratte-ciel ni motos, et **chaque lieu de chaque pays en jour / coucher / nuit** affiché via la galerie (≈ 1 900 scènes, 5 tests).
+
+## Progression et boutique (v21)
+- `tests/game/meta.spec.mjs` (12 tests) : 20 pays bonus répartis 3 / 9 / 8, aucun pays fermé tiré en partie (3 000 tirages), déblocage aux cauris, Premium impossible sur le web même en trichant, boutique, fin de partie → porte-monnaie, défi du jour (déterministe, récompensé une fois), série de jours, titres, aides des pouvoirs, galerie verrouillée / mode créateur, traduction anglaise.

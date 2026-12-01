@@ -1,4 +1,4 @@
-# Fiche Google Play · Afrika Odyssey
+# Fiche Google Play · Afrika Odyssey (v21 : gratuit + Passeport Premium)
 
 Le jeu est **bilingue** (français / anglais, choisi selon la langue du téléphone, modifiable dans le menu).
 Langue par défaut de la fiche : **français (France) – fr-FR**. Ajoute aussi la fiche **anglais (États-Unis) – en-US** fournie en bas.
@@ -9,54 +9,62 @@ Langue par défaut de la fiche : **français (France) – fr-FR**. Ajoute aussi 
 | Nom de l'application (30 car. max) | `Afrika Odyssey` |
 | Identifiant (définitif) | `com.heykelh.afrikaodyssey` |
 | Type | Jeu |
-| Catégorie | Jeux › Aventure *(ou Arcade)* |
-| Tags conseillés | Plateforme, Rétro, Course sans fin, Pixel art, Éducatif |
-| Gratuit / payant | Gratuit |
+| Catégorie | Jeux › Arcade *(ou Aventure)* |
+| Tags conseillés | Course sans fin, Rétro, Pixel art, Plateforme, Éducatif |
+| Gratuit / payant | **Gratuit** (avec achats intégrés) |
 | Annonces | **Non, l'application ne contient pas d'annonces** |
+| Achats intégrés | **Oui** : un seul produit, le Passeport Premium (achat unique) |
 | E-mail de contact | *ton adresse* (obligatoire, visible publiquement) |
-| Politique de confidentialité | URL publique de `privacy.html` (voir le guide de publication) |
+| Politique de confidentialité | `https://afrika-odyssey.vercel.app/privacy.html` |
+
+## Produit intégré à créer (Monétiser › Produits › Produits intégrés)
+| Champ | Valeur |
+|---|---|
+| ID du produit (définitif, doit être exactement celui-ci) | `passeport_premium` |
+| Type | Produit unique (non consommable) |
+| Nom | Passeport Premium |
+| Description | 8 pays bonus de légende (Kongo, Dahomey, Bénin-Edo, Saba, Prêtre Jean, Soléya, Kanem-Bornou, Kilwa) et le mode Aventure. |
+| Prix | 4,99 € (Google calcule les autres pays) |
+
+Le jeu lit le prix réel depuis Google Play : si tu changes le prix, rien à modifier dans le code.
 
 ## Description courte (80 car. max)
 ```
-Le tour de l'Afrique en 8-bit : 55 pays, royaumes de légende, boss et musique !
+Le tour de l'Afrique en 8-bit : 55 pays, royaumes de légende, défis du jour !
 ```
 
 ## Description complète (4000 car. max)
 ```
 Fais le tour de l'Afrique dans un vrai jeu rétro 8-bit, façon console des années 80 !
 
-AFRIKA ODYSSEY t'emmène à travers les 55 pays d'Afrique, plus 20 pays bonus : les grands royaumes de l'histoire (Kemet, Koush, Carthage, Aksoum, l'empire du Mali de Mansa Moussa, le Grand Zimbabwe, le Kongo, le Dahomey, les Ashanti, les Zoulous…), le pays massaï, le Sahara, des royaumes de légende comme Saba, et Soléya, la cité du soleil.
-
-DEUX FAÇONS DE JOUER
-• RUNNER : une course sans fin. Régulièrement, un portail magique t'emmène dans un nouveau pays tiré au hasard. Jamais deux fois le même voyage.
-• AVENTURE : un vrai jeu de plateforme. Prends ton temps dans chaque pays, traverse ses 8 lieux, parle aux habitants, casse les blocs, trouve les souvenirs cachés et les portails secrets… puis affronte le boss !
+AFRIKA ODYSSEY est une course sans fin à travers les 55 pays d'Afrique. Régulièrement, un portail magique t'emmène dans un nouveau pays tiré au hasard : jamais deux fois le même voyage.
 
 600+ LIEUX RÉELS
-Les pyramides de Gizeh, l'île de Gorée, le Kilimandjaro, Tombouctou, les chutes Victoria, Lalibela, le lac Rose… Chaque lieu a son décor, ses monuments, ses animaux et sa petite histoire racontée par les habitants.
+Les pyramides de Gizeh, l'île de Gorée, le Kilimandjaro, Tombouctou, les chutes Victoria, Lalibela, le lac Rose… Chaque lieu a son décor de jour, de coucher de soleil et de nuit, ses monuments, ses animaux et sa petite histoire.
+
+UN DÉFI CHAQUE JOUR
+Chaque jour, un nouveau pays et un nouvel objectif, le même pour tout le monde. Reviens chaque jour pour faire grandir ta série et gagner toujours plus de cauris.
+
+20 PAYS BONUS À OUVRIR
+Les grands royaumes de l'histoire (Kemet, Koush, Carthage, Aksoum, l'empire du Mali de Mansa Moussa, le Grand Zimbabwe, les Ashanti, les Zoulous…), le pays massaï et le Sahara. Trois sont offerts, neuf s'ouvrent avec les cauris gagnés en jouant.
 
 TA TENUE CHANGE À CHAQUE PAYS
-Boubou, kente, pagne, djellaba, shuka massaï… ton héros enfile la tenue traditionnelle de chaque pays. Personnalise sa peau, sa coiffure et son prénom. À Soléya, débloque l'armure de Gardien solaire pour planer !
+Boubou, kente, pagne, djellaba, shuka massaï… ton héros ou ton héroïne enfile la tenue traditionnelle de chaque pays. Personnalise sa peau, sa coiffure et son prénom.
 
 UNE MUSIQUE PAR PAYS
-Raï, mbalax, highlife, afrobeat, gnaoua, maloya, mbira… chaque pays a sa musique 8-bit inspirée de ses styles, plus des ambiances sonores : vagues, souk, oiseaux, grillons la nuit.
+Raï, mbalax, highlife, afrobeat, gnaoua, maloya, mbira… chaque pays a sa musique 8-bit, plus des ambiances : vagues, souk, oiseaux, grillons la nuit.
 
-DES BOSS ET DES POUVOIRS
-Le roi lion, le chameau fou, le sphinx gardien, l'éléphant de guerre, le griot-robot géant… Saute-leur trois fois sur la tête pour gagner leur pouvoir : sauts infinis, héros géant, invincibilité, super vitesse, pluie de cauris.
+DES BOSS, DES POUVOIRS, DES SURPRISES
+Le roi lion, le chameau fou, le sphinx gardien… Saute-leur dessus pour gagner leur pouvoir. Fête des masques, jour de marché, grande migration, taxi-brousse, et MAMA AFRIKA qui te rend invincible !
 
-PORTAILS MAGIQUES
-Chaque voyage vers un nouveau pays passe par un portail magique, avec son animation de téléportation. En mode Aventure, cherche les portails cachés, les briques de voyage et la boussole magique !
+COLLECTIONNE TOUT
+Un passeport à tamponner, des souvenirs à trouver dans chaque pays, une galerie qui se dévoile lieu après lieu, et 16 titres à gagner, de « Voyageur » à « Légende du continent ».
 
-ET AUSSI
-• Des mondes de nuit avec lanternes et lucioles, des couchers de soleil, la pluie, l'harmattan.
-• Des montures : dromadaire, zèbre, autruche, moto-taxi.
-• Des événements surprises : fête des masques, jour de marché, migration des zèbres, taxi-brousse.
-• Des cauris à collectionner (100 cauris = 1 vie), des missions, un passeport à tamponner, des stats par pays.
+PASSEPORT PREMIUM (ACHAT UNIQUE, FACULTATIF)
+8 pays bonus de légende (Kongo, Dahomey, Bénin-Edo, Saba, Prêtre Jean, Soléya et son armure solaire, Kanem-Bornou, Kilwa) et le mode AVENTURE : un vrai jeu de plateforme avec 8 lieux par pays et des boss. Pas d'abonnement.
 
-EN FRANÇAIS ET EN ANGLAIS
-Tout le jeu est disponible en français et en anglais.
-
-SANS PUB, SANS COMPTE, HORS LIGNE
-Aucune publicité, aucune donnée collectée, aucune connexion nécessaire. Ta progression reste sur ton téléphone.
+EN FRANÇAIS ET EN ANGLAIS · SANS PUB · SANS COMPTE · HORS LIGNE
+Aucune publicité, aucun compte, aucune connexion nécessaire pour jouer. Ta progression reste sur ton téléphone.
 
 Un jeu pour s'amuser et découvrir l'Afrique, son histoire et ses cultures. Bon voyage !
 ```
@@ -65,72 +73,76 @@ Un jeu pour s'amuser et découvrir l'Afrique, son histoire et ses cultures. Bon 
 | Élément | Fichier | Format exigé |
 |---|---|---|
 | Icône | `icon-512.png` | 512 × 512 PNG |
-| Image de présentation | `feature-graphic-1024x500.png` | 1024 × 500 |
-| Image de présentation (anglais) | `feature-graphic-1024x500-en.png` | 1024 × 500 |
-| Captures téléphone FR (2 à 8) | `screenshots/fr/01…08*.png` | 1920 × 1080 (16:9) |
-| Captures téléphone EN (2 à 8) | `screenshots/en/01…08*.png` | 1920 × 1080 (16:9) |
-| Capture interface | `screenshots/*/09-passport.png` | facultative |
+| Image de présentation | `feature-graphic-1024x500.png` (+ `-en`) | 1024 × 500 |
+| Captures téléphone (2 à 8) | `screenshots/fr/` et `screenshots/en/` | 1920 × 1080 (16:9) |
+
+**Captures conseillées, dans cet ordre (8 max)** : `11-runner-cauris`, `02-nuit-kenya`, `10-defi-du-jour`, `07-portail`, `05-runner-fete`, `12-galerie`, `04-soleya`, `13-boutique`.
+Les captures du mode Aventure (`01`, `03`) restent utilisables : c'est du contenu Premium réel du jeu.
 
 ## Sécurité des données (Data safety)
-- L'application collecte-t-elle ou partage-t-elle des données utilisateur ? → **Non**
-- (Les données restent sur l'appareil et ne sont jamais envoyées : ce n'est pas une « collecte » au sens de Google.)
-- Chiffrement en transit → sans objet (aucune transmission)
-- Suppression des données → l'utilisateur désinstalle l'app ou efface ses données
+Version prudente conseillée (la bibliothèque Google Play Billing est incluse) :
+- L'application collecte-t-elle ou partage-t-elle des données ? → **Oui**
+- Type : **Informations financières › Historique des achats** → **Collectées**, **non partagées**
+  - Traitement éphémère : non · Obligatoire (l'achat du Premium en dépend) · Finalité : **Fonctionnalité de l'application**
+- Chiffrées en transit : **Oui** (géré par Google Play)
+- Suppression : l'utilisateur peut demander la suppression ; en pratique rien n'est stocké chez toi
+- Tout le reste : **non** (pas de compte, pas de position, pas de statistiques dans l'appli Android)
 
 ## Classification du contenu (questionnaire IARC)
 Catégorie : **Jeu**. Réponses conseillées :
-- Violence : **oui, violence fantastique / cartoon légère** (on saute sur des animaux et des boss façon jeu de plateforme, sans sang ni mort réaliste)
+- Violence : **oui, violence fantastique / cartoon légère** (on saute sur des animaux et des boss, sans sang)
 - Sang, contenu sexuel, langage grossier, drogues, alcool, tabac, jeux d'argent : **non**
-- Interaction entre utilisateurs, partage de position, achats numériques : **non**
-- Résultat attendu : PEGI 3 ou 7 / Tout public
+- Interaction entre utilisateurs, partage de position : **non**
+- **Achats numériques : oui**
+- Résultat attendu : PEGI 3 ou 7 / Tout public, mention « Achats intégrés »
 
 ## Public cible
-- Tranches d'âge conseillées : **9-12, 13-15, 16-17, 18+**.
-- Si tu inclus les moins de 13 ans, Google applique le programme « Familles ». Le jeu le respecte déjà : aucune pub, aucune donnée collectée, une politique de confidentialité en ligne.
+- Conseillé au lancement : **13-15, 16-17, 18+**.
+- Inclure les moins de 13 ans fait entrer l'appli dans le programme « Familles » (règles plus strictes sur les achats et la fiche). Le jeu y est compatible (pas de pub, pas de collecte), mais commence sans pour passer l'examen plus vite ; tu pourras l'ajouter ensuite.
+
+## Notifications
+Le « rappel du soir » est **désactivé par défaut**. Il ne s'active que si le joueur appuie sur « 🔔 RAPPEL DU SOIR » dans AIDE, et Android demande alors l'autorisation. Aucune alarme exacte n'est demandée.
 
 ---
 
-## English (optional translation)
+## English
 **Short description**
 ```
-Tour Africa in 8-bit: 55 countries, legendary kingdoms, bosses and music!
+Tour Africa in 8-bit: 55 countries, legendary kingdoms, daily challenges!
 ```
 **Full description**
 ```
 Travel across Africa in a real retro 8-bit game!
 
-AFRIKA ODYSSEY takes you through all 55 African countries plus 20 bonus lands: great historic kingdoms (Kemet, Kush, Carthage, Aksum, Mansa Musa's Mali Empire, Great Zimbabwe, Kongo, Dahomey, Ashanti, Zulu…), Maasailand, legendary Sheba and Soléya, the city of the sun.
+AFRIKA ODYSSEY is an endless run through all 55 African countries. Magic portals keep warping you to a new random country: never the same trip twice.
 
-TWO WAYS TO PLAY
-• RUNNER: an endless run. Magic portals keep warping you to a new random country.
-• ADVENTURE: a classic platformer. Explore 8 places per country, talk to locals, break blocks, find hidden souvenirs, then face the boss!
+600+ REAL PLACES
+The pyramids of Giza, Gorée Island, Kilimanjaro, Timbuktu, Victoria Falls, Lalibela, the Pink Lake… Every place has day, sunset and night scenery, monuments, animals and a little story.
 
-600 REAL PLACES
-The pyramids of Giza, Gorée Island, Kilimanjaro, Timbuktu, Victoria Falls, Lalibela, the Pink Lake… Every place has its scenery, monuments, animals and a little story told by the locals.
+A NEW CHALLENGE EVERY DAY
+Every day, a new country and a new goal, the same for everyone. Come back daily to grow your streak and earn more cowries.
+
+20 BONUS LANDS TO OPEN
+Great historic kingdoms (Kemet, Kush, Carthage, Aksum, Mansa Musa's Mali Empire, Great Zimbabwe, Ashanti, Zulu…), Maasailand and the Sahara. Three are free, nine open with the cowries you earn by playing.
 
 A NEW OUTFIT IN EVERY COUNTRY
-Boubou, kente, wrap, djellaba, Maasai shuka… your hero wears each country's traditional outfit. Customise skin, hair and name. In Soléya, unlock the Solar Guardian armour and glide!
+Boubou, kente, wrap, djellaba, Maasai shuka… your hero wears each country's traditional outfit. Customise skin, hair and name.
 
 MUSIC FOR EVERY COUNTRY
-Raï, mbalax, highlife, afrobeats, gnawa, maloya, mbira… each country has 8-bit music inspired by its styles, plus ambient sounds: waves, souks, birds, crickets at night.
+Raï, mbalax, highlife, afrobeats, gnawa, maloya, mbira… 8-bit music for each country, plus ambient sounds.
 
-BOSSES AND POWERS
-The lion king, the crazy camel, the sphinx guardian, the war elephant, the giant robot griot… Jump on their heads three times to win their power: endless jumps, giant hero, invincibility, super speed, cowrie rain.
+BOSSES, POWERS, SURPRISES
+The lion king, the crazy camel, the sphinx guardian… Jump on them to win their power. Mask dance, market day, great migration, bush taxi, and MAMA AFRIKA who makes you invincible!
 
-MAGIC PORTALS
-Every trip to a new country goes through a magic portal with its own warp animation. In Adventure mode, hunt for hidden portals, travel bricks and the magic compass!
+COLLECT EVERYTHING
+A passport to stamp, souvenirs in every country, a gallery that reveals itself place by place, and 16 titles to earn, from "Traveller" to "Legend of the continent".
 
-AND MORE
-• Night worlds with lanterns and fireflies, sunsets, rain, harmattan.
-• Mounts: camel, zebra, ostrich, moto-taxi.
-• Surprise events: mask dance, market day, zebra migration, bush taxi.
-• Cowries to collect (100 cowries = 1 life), missions, a passport to stamp, stats per country.
+PREMIUM PASSPORT (OPTIONAL ONE-TIME PURCHASE)
+8 legendary bonus lands (Kongo, Dahomey, Benin-Edo, Sheba, Prester John, Soléya and its solar armour, Kanem-Bornu, Kilwa) and ADVENTURE mode: a real platformer with 8 places per country and bosses. No subscription.
 
-IN ENGLISH AND FRENCH
-The whole game is available in English and French.
-
-NO ADS, NO ACCOUNT, OFFLINE
-No ads, no data collected, no connection needed. Your progress stays on your phone.
+ENGLISH AND FRENCH · NO ADS · NO ACCOUNT · OFFLINE
+No ads, no account, no connection needed to play. Your progress stays on your phone.
 
 A game to have fun while discovering Africa, its history and cultures. Enjoy the journey!
 ```
+**In-app product** : name `Premium Passport`, description `8 legendary bonus lands and Adventure mode.`

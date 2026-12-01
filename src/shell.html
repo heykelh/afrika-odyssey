@@ -73,6 +73,16 @@ canvas#game{display:block;image-rendering:pixelated;image-rendering:crisp-edges;
 /* écrans (menus) */
 .screen{position:fixed;inset:0;display:none;z-index:20;overflow:auto;padding:max(14px,env(safe-area-inset-top)) 12px 20px;background:rgba(0,0,0,.72)}
 .screen.on{display:block}
+#toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,140%);background:#000;border:3px solid var(--gold);color:#fcfcfc;font-size:9px;padding:10px 14px;z-index:60;transition:transform .25s;max-width:92vw;text-align:center;pointer-events:none}#toast.on{transform:translate(-50%,0)}
+#dailyBtn{background:var(--gold);color:#000}#dailyBtn .sub{color:#000}
+.card.locked{opacity:.75;border-style:dashed}.card.locked canvas{filter:grayscale(.85) brightness(.7)}.card .lk{font-size:7px;color:var(--gold);margin-top:4px}
+.card.bl small{display:block;font-size:6px;color:#bcbcbc;margin:2px 0 6px;min-height:2em}.card.bl .btn{font-size:8px;padding:6px 6px}.card.bl .ok{color:#58f898;font-size:7px}.card.bl .pr{color:var(--gold);font-size:8px}
+.wal{font-size:12px;color:var(--gold);text-align:center}.ok{color:#58f898}
+.rscore{font-size:22px;margin:4px 0;color:#fcfcfc}.flags canvas.newf{outline:3px solid var(--gold);outline-offset:1px}
+.nxu{margin:10px auto;max-width:360px;font-size:8px}.nxu .bar{height:10px;background:#383838;border:2px solid #fcfcfc;margin:6px 0}.nxu .bar i{display:block;height:100%;background:var(--gold)}.nxu small{font-size:8px;color:#bcbcbc}
+.titles{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.titles .tt{font-size:8px;color:#777;border:2px solid #333;padding:4px 6px}.titles .tt.on{color:var(--gold);border-color:var(--gold)}
+body.gallock canvas#game{filter:grayscale(1) brightness(.3) blur(3px)}
+
 #gallery.screen{background:transparent;pointer-events:none}#galBox{pointer-events:auto;position:fixed;left:8px;right:8px;bottom:8px;max-height:48vh;overflow:auto;background:rgba(0,0,0,.86);font-size:10px}
 #galBox .gh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}#galBox .gctl{flex-wrap:wrap;gap:4px;justify-content:flex-start}#galBox .gctl .btn{padding:6px 8px;font-size:9px}#galSel{font:inherit;max-width:180px;background:#000;color:#fff;border:2px solid #fff}
 #galBox .gl{margin:6px 0;line-height:1.8}#galBox .gi{display:inline-flex;flex-direction:column;align-items:center;margin:2px 6px;vertical-align:top}#galBox .gi small{font-size:8px;opacity:.85}#galBox .gz{display:flex;flex-wrap:wrap;gap:3px}#galBox .gz .btn{font-size:8px;padding:4px 6px}
@@ -172,11 +182,12 @@ td.n{text-align:right;white-space:nowrap}
   <p class="tag" id="tagLine">55 PAYS + 20 PAYS BONUS · 600+ LIEUX<br>DEUX FAÇONS DE VOYAGER · JAMAIS DEUX FOIS LE MÊME</p>
   <div class="btns" style="flex-direction:column;align-items:center">
     <button class="btn big red" data-go="play" id="playBtn">▶ JOUER</button>
+    <button class="btn big" id="dailyBtn">★ DÉFI DU JOUR</button>
     <button class="btn big blue" data-go="adv" id="advBtn">▶ AVENTURE<small class="sub">plateforme · prends ton temps dans chaque pays</small></button>
     <div class="btns"><button class="btn" data-go="map">PASSEPORT</button><button class="btn green" data-go="custom">MON PERSO</button><button class="btn blue" data-go="shop">★ BOUTIQUE</button></div>
     <div class="btns"><button class="btn ghost" data-go="stats">STATS</button><button class="btn ghost" data-go="tuto">TUTO</button><button class="btn ghost" data-go="gallery">GALERIE</button><button class="btn ghost" data-go="help">AIDE</button><button class="btn ghost" id="langBtn">ENGLISH</button></div>
   </div>
-  <div class="prog" id="progTxt"></div>
+  <div class="prog" id="progTxt"></div><div class="prog" id="walletTxt"></div>
   <p class="rot">⟳ TOURNE TON TÉLÉPHONE<br><small>pour jouer en grand</small></p>
 </div></div></section>
 
@@ -220,6 +231,7 @@ td.n{text-align:right;white-space:nowrap}
   <button class="btn ghost close" data-go="title">✕</button>
   <h2>STATISTIQUES</h2>
   <div class="tot" id="totBox"></div>
+  <div class="lbl">TITRES</div><div class="titles" id="titleList"></div>
   <div class="tabs" id="sortTabs"></div>
   <div style="max-height:56vh;overflow:auto"><table><thead><tr><th>PAYS</th><th class="hide-s">RÉGION</th><th>TEMPS</th><th>VISITES</th><th>SOUVENIRS</th><th class="hide-s">LIEUX</th></tr></thead><tbody id="statBody"></tbody></table></div>
 </div></section>
@@ -244,26 +256,19 @@ td.n{text-align:right;white-space:nowrap}
     <li>Le compteur de cauris (en haut) compte tout ce que tu ramasses. 100 cauris = 1 vie. Tous les 500 (500, 1000, 1500…) : un GROS BONUS (bouclier + aimant, score x2 + 5000 pts, invincible, ailes + 10 000 pts) et une vie. Combo de cauris sans être touché : multiplicateur jusqu’à x5, SPED UP à 30.</li>
     <li>Retombe sur un animal ou un tambour : SUPER REBOND. Un « ! » rouge annonce les animaux rapides.</li>
     <li>Chaque pays commence, à ta première visite, par son lieu le plus célèbre : les pyramides de Gizeh en Égypte, un SAFARI dans le Masai Mara au Kenya, les dunes du Grand Erg au Sahara… Si tu ne sautes pas dans le portail, tu files vers un autre lieu connu du même pays, avec son décor, ses animaux et sa musique. Jour, coucher de soleil et nuit alternent, avec la météo du lieu (pluie, brume, tempête de sable).</li>
+    <li><b style="color:var(--gold)">DÉFI DU JOUR</b> — chaque jour, un pays et un objectif, les mêmes pour tout le monde : +250 cauris la première fois. Reviens chaque jour : ta SÉRIE rapporte de plus en plus (jusqu’à +350 par jour). Les cauris gagnés vont dans ton porte-monnaie : dépense-les dans la BOUTIQUE pour ouvrir des pays bonus.</li>
     <li id="helpBonus"></li>
     <li>Le PASSEPORT garde tes tampons, les lieux découverts et les souvenirs. Les nouveaux pays sortent plus souvent tant que tu ne les as pas vus.</li>
   </ul>
   <p class="small">55 pays : les 54 États d’Afrique et La Réunion. Plus 20 PAYS BONUS : royaumes historiques (Kemet, Koush, Carthage, Aksoum, Ghana, Mali, Songhaï, Grand Zimbabwe, Kongo, Dahomey, Bénin-Edo, Ashanti, Kanem-Bornou, Kilwa, Zoulou), le pays massaï, le Sahara, royaumes de légende (Saba, Prêtre Jean) et Soléya, pays imaginaire créé pour le jeu : son boss est le griot-robot géant, et la première visite débloque l’ARMURE DE GARDIEN SOLAIRE (à enfiler dans MON PERSO, pour planer en gardant A appuyé). Les bannières des royaumes anciens sont imaginées. Musiques jouées par le jeu dans l’esprit des styles de chaque pays (pas des enregistrements).</p>
-  <div class="btns"><button class="btn ghost" id="bugBtn">🐞 SIGNALER UN BUG</button><button class="btn ghost" id="statsBtn">📊 STATS ANONYMES : OUI</button></div>
+  <div class="btns"><button class="btn ghost" id="bugBtn">🐞 SIGNALER UN BUG</button><button class="btn ghost" id="statsBtn">📊 STATS ANONYMES : OUI</button><button class="btn ghost" id="remindBtn" style="display:none">🔔 RAPPEL DU SOIR : NON</button></div>
   <p class="small" id="verTxt"></p>
 </div></div></section>
 
 <section id="shop" class="screen"><div class="panel">
   <button class="btn ghost close" data-go="title">✕</button>
   <h2>★ BOUTIQUE</h2>
-  <p class="small">Aperçu de l’offre : le paiement n’est pas encore branché. Dans cette version de test, tout est déjà débloqué.</p>
-  <div class="offer"><span class="price">4,99 €</span><h3>PASSEPORT OR · ACHAT UNIQUE</h3>
-   <ul class="small" style="color:#fcfcfc"><li>Les 55 pays et les 20 pays bonus dans la course (gratuit : 20 pays tirés au hasard), l’album complet des 600+ lieux, le mode Aventure illimité</li><li>RADIO AFRIKA : le juke-box des 54 musiques, à écouter hors jeu</li><li>Album de cartes postales pixel de chaque lieu visité, avec sa fiche</li><li>Zéro publicité, pour toujours</li></ul></div>
-  <div class="shopgrid">
-   <div class="offer"><span class="price">1,99 €</span><h3>TENUES DE FÊTE</h3><p class="small">Une 2e tenue par pays, pour les grandes fêtes : Timkat, Durbar, Umhlanga, Tabaski, grand mariage…</p></div>
-   <div class="offer"><span class="price">1,99 €</span><h3>MA FAMILLE</h3><p class="small">Jusqu’à 4 personnages (toi, tes enfants, tes amis), chacun avec ses stats.</p></div>
-   <div class="offer"><span class="price">0 €</span><h3>FÊTES DU MOIS</h3><p class="small">Un événement gratuit calé sur une vraie fête africaine, avec un objet à gagner.</p></div>
-   <div class="offer"><span class="price">LICENCE</span><h3>ÉDITION ÉCOLE</h3><p class="small">Pour les classes : quiz après chaque pays, suivi des élèves, sans compte enfant.</p></div>
-  </div>
+  <div id="shopBox"></div>
 </div></section>
 
 <section id="gallery" class="screen"><div class="panel" id="galBox">

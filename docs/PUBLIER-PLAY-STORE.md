@@ -30,19 +30,29 @@ Google exige une URL publique. Au choix :
 ## 4. Créer l'application dans la Play Console
 **Créer une application** :
 - nom `Afrika Odyssey`, langue par défaut Français ;
-- Jeu, Gratuit ;
+- Jeu, Gratuit (avec achats intégrés) ;
 - coche les déclarations.
 
 Ensuite, remplis **Tableau de bord → Configurer votre application** avec `store/fiche-play-store.md` :
 - Règles de confidentialité → l'URL de l'étape 3 ;
-- Accès à l'application → toutes les fonctionnalités sont disponibles sans restriction ;
+- Accès à l'application → toutes les fonctionnalités sont accessibles sans identifiant (le Premium est un achat Google Play) ;
 - Annonces → non ;
 - Classification du contenu → questionnaire (réponses dans la fiche) ;
 - Public cible → tranches conseillées dans la fiche ;
-- Sécurité des données → aucune donnée collectée ni partagée ;
+- Sécurité des données → historique des achats (voir la fiche) ;
 - Applications gouvernementales, financières, santé → non ;
 - Fiche principale (français) → textes, icône `store/icon-512.png`, bannière `store/feature-graphic-1024x500.png`, captures `store/screenshots/fr/`.
 - **Traductions → Ajouter : anglais (en-US)** → textes anglais de la fiche, bannière `store/feature-graphic-1024x500-en.png`, captures `store/screenshots/en/`.
+
+## 4 bis. Créer le Passeport Premium (achat intégré)
+Les produits intégrés ne peuvent être créés **qu'après le premier envoi d'un AAB** (qui contient la bibliothèque de paiement) :
+1. Envoie d'abord un AAB sur **Tests internes** (piste la plus rapide, pas d'examen long).
+2. **Monétiser → Produits → Produits intégrés → Créer** : ID `passeport_premium` (exactement), prix 4,99 €, puis **Activer**.
+3. **Paramètres → Test des licences** : ajoute ton adresse Gmail et celles de quelques testeurs. Ils pourront « acheter » avec une carte de test, sans être débités.
+4. Sur le téléphone (app installée depuis le lien de test, pas l'APK) : BOUTIQUE → ACHETER → le mode Aventure et les 8 pays Premium s'ouvrent. Désinstalle / réinstalle → RESTAURER MES ACHATS doit tout rendre.
+
+## 4 ter. Profil de paiement
+**Paramètres → Profil de paiement** : obligatoire pour vendre. Google demande une adresse, un compte bancaire et des informations fiscales.
 
 ## 5. Lancer le test fermé (le plus important pour la date de sortie)
 **Tester → Tests fermés → Alpha → Créer une version** :
@@ -69,6 +79,18 @@ Après validation, **Production → Créer une version** : réutilise le même A
 
 ## Notes
 - **Cible Android 16 (API 36)**, minimum Android 7 (API 24).
-- **Orientation libre**, exigée sur les grands écrans pour l'API 36.
-- **Aucune permission** demandée, jeu 100 % hors ligne.
-- **Boutique** : l'aperçu est masqué dans l'app Android tant que les achats ne sont pas branchés (Google refuse les offres payantes factices).
+- **Paysage** sur téléphone (`sensorLandscape`) ; Android 16 laisse tourner librement sur tablettes et pliables, le jeu s'adapte.
+- **Permissions** : paiement Google Play (`BILLING`, ajoutée par la bibliothèque) et notifications (`POST_NOTIFICATIONS`, demandée seulement si le joueur active le rappel). Pas d'alarme exacte (retirée du manifeste).
+- **Plugins** : `@capgo/native-purchases` (Google Play Billing 9) et `@capacitor/local-notifications`. Après une mise à jour des plugins : `npx cap sync android`.
+- **Premium** : vérifié à chaque démarrage auprès de Google Play (un remboursement le retire). Sur le site web, le Premium n'existe pas : la boutique renvoie vers l'appli.
+
+## Checklist à faire sur un vrai téléphone (test fermé)
+- [ ] Le jeu démarre en paysage, plein écran, boutons A / B confortables, rien sous l'encoche.
+- [ ] Bouton retour Android : pause en jeu, retour au menu ailleurs, quitter depuis le titre.
+- [ ] Défi du jour : bon pays au départ, récompense +250 une seule fois.
+- [ ] Série de jours : revenir le lendemain → toast « SÉRIE 2 JOURS ».
+- [ ] Boutique : prix en euros affiché depuis Google Play, achat test, restauration après réinstallation.
+- [ ] Débloquer un pays bonus avec les cauris, puis le croiser en partie.
+- [ ] Rappel du soir : autorisation demandée, notification reçue vers 18 h 30, désactivation.
+- [ ] Mettre l'appli en arrière-plan pendant une partie : pause automatique, son coupé.
+- [ ] Galerie, passeport, stats, tuto, AIDE en paysage.

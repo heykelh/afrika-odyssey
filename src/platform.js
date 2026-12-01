@@ -1,8 +1,6 @@
 // ===================== PLATEFORME : WEB (PWA) ET ANDROID (CAPACITOR) =====================
 const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
 if(NATIVE){
-  // Pas d'achats intégrés dans la v1 Android : on masque l'aperçu de la boutique.
-  document.querySelectorAll('[data-go="shop"]').forEach(b=>b.style.display='none');
   document.documentElement.classList.add('native');
   const AppP=CAP.Plugins&&CAP.Plugins.App;
   if(AppP){
