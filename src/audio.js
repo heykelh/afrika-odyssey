@@ -26,7 +26,7 @@ function auSetVol(){if(!AU.ctx)return;AU.music.gain.value=AU.musicVol*.55*(AU.no
 const mf=m=>440*Math.pow(2,(m-69)/12);
 
 // ---------- briques de synthèse ----------
-function osc(t,f,dur,o={}){if(!AU.ctx||AU.ctx.state!=='running')return; // contexte en pause (iPhone avant le 1er toucher, appli en arrière-plan) : on ne crée rien
+function osc(t,f,dur,o={}){if(!AU.ctx||AU.ctx.state!=='running'||(AU.voices||0)>MAXV*2)return; // contexte en pause (iPhone avant le 1er toucher, appli en arrière-plan) : on ne crée rien
   const c=AU.ctx,g=c.createGain(),os=c.createOscillator(),ty=o.type||'sine';if(ty[0]==='p')os.setPeriodicWave(pulseWave(ty==='p12'?.125:ty==='p25'?.25:.5));else os.type=ty;
   if(o.sl){os.frequency.setValueAtTime(f*o.sl,t);os.frequency.exponentialRampToValueAtTime(f,t+.045);}else os.frequency.setValueAtTime(f,t);
   if(o.f2)os.frequency.exponentialRampToValueAtTime(Math.max(20,o.f2),t+(o.ft||dur));
@@ -43,7 +43,7 @@ function osc(t,f,dur,o={}){if(!AU.ctx||AU.ctx.state!=='running')return; // conte
   os.onended=()=>{AU.voices--;for(const n of all)try{n.disconnect();}catch(e){}};
   os.start(t);os.stop(t+dur+(o.r||.04)+.05);
 }
-function nz(t,dur,o={}){if(!AU.ctx||AU.ctx.state!=='running')return;
+function nz(t,dur,o={}){if(!AU.ctx||AU.ctx.state!=='running'||(AU.voices||0)>MAXV*2)return;
   const c=AU.ctx,s=c.createBufferSource();s.buffer=AU.noise;s.playbackRate.value=o.rate||1;
   const fl=c.createBiquadFilter();fl.type=o.type||'bandpass';fl.frequency.value=o.f||3000;fl.Q.value=o.q||1;
   const g=c.createGain();g.gain.setValueAtTime(o.g||.2,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
@@ -119,7 +119,10 @@ function drum(k,ch,t){if((AU.voices||0)>MAXV+20){AU.dropped=(AU.dropped||0)+1;re
 }
 function auPlay(country,immediate,place=0,scn=null){
   auInit();if(!AU.ctx)return;
-  const s=buildStyle(country,place,scn);if(scn)auAmb(scn);echoBus();AU.echoD.delayTime.setValueAtTime(Math.min(.9,60/s.m.b*.75),AU.ctx.currentTime);
+  const file=musicFileFor(country,place);
+  if(file){if(scn)auAmb(scn);if(AU.star){AU.preStar=null;}auFile(file,()=>auPlay(country,immediate,place,scn));return;}
+  if(AU.fileSrc){auFileStop();AU.fileUrl=null;immediate=true;}
+  const s=buildStyle(placeStyleCo(country,place)||country,place,scn);if(scn)auAmb(scn);echoBus();AU.echoD.delayTime.setValueAtTime(Math.min(.9,60/s.m.b*.75),AU.ctx.currentTime);
   if(AU.star){AU.preStar=s;return;}
   if(!AU.style||immediate){AU.style=s;AU.step=0;AU.bar=0;AU.nt=AU.ctx.currentTime+.06;}
   else AU.next=s;
@@ -147,6 +150,7 @@ function auMood(kind,ms){
   else if(kind==='sped'){AU.tempoMul=1.14;AU.pitch=2;AU.lp.frequency.setTargetAtTime(18000,t,.05);}
   else if(kind==='slowmo'){AU.tempoMul=.86;AU.pitch=-1;AU.lp.frequency.setTargetAtTime(5000,t,.1);}
   else {AU.tempoMul=1;AU.pitch=0;AU.lp.frequency.setTargetAtTime(18000,t,.1);}
+  if(AU.fileSrc)try{AU.fileSrc.playbackRate.setTargetAtTime(1+(AU.tempoMul-1)*.5,t,.1);}catch(e){}
   clearTimeout(fxTimer);if(ms)fxTimer=setTimeout(()=>auMood(typeof speedMood==='function'?speedMood():'normal'),ms);
 }
 // ---------- bruitages ----------

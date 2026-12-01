@@ -171,24 +171,32 @@ function drawBossFx(b){
 }
 // ---------- boss du runner : un duel en pleine course ----------
 function rbStart(){
-  const key=bossFor(G.sc),d=BOSSES[key],[w,h]=bossDims(d);
-  G.rb={key,d,sx:W+40,y:d.fly?GY-70:GY,vy:0,w,h,hp:d.hp||3,max:d.hp||3,inv:0,st:'enter',t:0,n:3,proj:[],fr:0,face:-1};
+  const key=bossFor(G.sc),d=BOSSES[key],[w,h]=bossDims(d),again=!!(G.beat&&G.beat[key]),hp=(d.hp||3)+(again?1:0);
+  // entrée fracassante : il tombe du ciel (ou sort de terre pour Bida), puis il nargue
+  const home=PX+250;
+  G.rb={key,d,sx:d.fly?W+40:home,y:d.fly?GY-70:d.hard?GY+h:-40,vy:0,w,h,hp,max:hp,inv:0,st:d.fly?'enter':d.hard?'rise':'drop',t:0,n:3,proj:[],fr:0,face:-1,rage:again?1.25:1,again,say:null,sayT:0,dance:0};
   if(d.dur&&G.ev)G.ev.dur=Math.max(G.ev.dur,d.dur);
-  G.evBan={t:0,txt:d.trial?'ÉPREUVE DU KANKOURANG : PROUVE TON COURAGE !':d.hard?'BIDA SORT DU PUITS ! 7 TÊTES À VAINCRE':'DUEL : '+d.n+' ! SAUTE-LUI DESSUS'};if(META_READY)cardShow(d.trial?'kank':d.hard?'bida':null);sfx('boss');setTimeout(()=>sfx(d.snd),400);auMood('sped');
+  G.evBan={t:0,txt:again?'LE RETOUR : '+d.n+' !':d.trial?'ÉPREUVE DU KANKOURANG : PROUVE TON COURAGE !':d.hard?'BIDA SORT DU PUITS ! 7 TÊTES À VAINCRE':'BOSS : '+d.n+' ! SAUTE-LUI DESSUS'};if(META_READY)cardShow(d.trial?'kank':d.hard?'bida':null);sfx('boss');setTimeout(()=>sfx(d.snd),400);auMood('sped');
 }
 function rbUpdate(dt,prevY){
   const b=G.rb,p=G.p,d=b.d;if(!b)return;b.t+=dt;b.fr+=dt*8;if(b.inv>0)b.inv-=dt;
   if(b.st==='dying'){b.vy+=900*dt;b.y+=b.vy*dt;b.sx-=40*dt;if(b.y>HH+120){G.rb=null;if(G.ev&&G.ev.k==='boss')endEvent();}return;}
+  const taunt=()=>{b.st='taunt';b.t=0;b.dance=1.3;bossSay(b,b.again?RETURN:[TAUNT_BY[b.key]||pick(TAUNT)],1);sfx(d.snd);};
+  if(b.st==='drop'){b.vy+=1300*dt;b.y+=b.vy*dt;if(b.y>=GY){b.y=GY;b.vy=0;G.shake=.55;sfx('stomp');puff(b.sx+b.w/2,GY,14);burst(b.sx+b.w/2,GY-4,'#fce0a8',10);taunt();}return;}
+  if(b.st==='rise'){b.y-=55*dt;G.shake=Math.max(G.shake,.12);if(Math.random()<.4)puff(b.sx+rnd(0,b.w),GY,1);if(b.y<=GY){b.y=GY;taunt();}return;}
+  if(b.dance>0){b.dance-=dt;b.face=Math.floor(b.dance*5)%2?1:-1;if(b.dance<=0)b.face=-1;}
+  if(b.st==='taunt'){if(!d.fly&&b.y>=GY&&Math.floor(b.t*4)!==Math.floor((b.t-dt)*4))b.vy=-160;if(!d.fly){b.vy+=1200*dt;b.y=Math.min(GY,b.y+b.vy*dt);}if(b.t>1.4){b.st='throw';b.t=0;b.n=3;}return;}
+  if(b.st==='throw'&&!SACRED.has(b.key)&&Math.random()<dt*.22){bossSay(b,TAUNT);b.dance=.6;}
   if(b.st==='flee'){b.sx+=260*dt;if(b.sx>W+80){G.rb=null;if(G.ev&&G.ev.k==='boss')endEvent();}return;}
   const home=PX+250;
   if(!d.fly){b.vy+=1200*dt;b.y+=b.vy*dt;if(b.y>=GY){b.y=GY;b.vy=0;}}
   else if(b.st!=='come')b.y+=((GY-80+Math.sin(b.t*4)*10)-b.y)*dt*3;
-  if(b.st==='enter'){b.sx-=160*dt;if(b.sx<=home){b.st='throw';b.t=0;b.n=3;}}
+  if(b.st==='enter'){b.sx-=160*dt;if(b.sx<=home){b.sx=home;taunt();}}
   else if(b.st==='throw'){if(b.y>=GY&&!d.fly&&Math.random()<.02)b.vy=-260;
     if(b.t>.85){b.t=0;if(b.n<=0){b.st='come';sfx(d.snd);}else{b.n--;sfx('jump2');
       if(d.fly||(d.hard&&b.n%2))b.proj.push({sx:b.sx,y:b.y,vx:-(b.sx-PX)/1.1,vy:-60,g:1,e:b.d.seq.find(a=>a[0]==='throw')?.[2]||'🪶'});
-      else b.proj.push({sx:b.sx,y:GY-8,vx:-(150+(b.max-b.hp)*30),vy:0,roll:1,e:b.d.seq.find(a=>a[0]==='throw')?.[2]||'🥥'});}}}
-  else if(b.st==='come'){b.sx-=(130+(b.max-b.hp)*25)*dt;if(d.fly)b.y+=((GY-4)-b.y)*dt*3;if(b.sx+b.w<PX-40){b.st='back';b.vy=-420;}}
+      else b.proj.push({sx:b.sx,y:GY-8,vx:-(150+(b.max-b.hp)*30)*b.rage,vy:0,roll:1,e:b.d.seq.find(a=>a[0]==='throw')?.[2]||'🥥'});}}}
+  else if(b.st==='come'){b.sx-=(130+(b.max-b.hp)*25)*b.rage*dt;if(d.fly)b.y+=((GY-4)-b.y)*dt*3;if(b.sx+b.w<PX-40){b.st='back';b.vy=-420;}}
   else if(b.st==='back'){b.sx+=300*dt;if(b.sx>=home){b.sx=home;b.st='throw';b.t=0;b.n=2+(b.max-b.hp);}}
   for(const q of b.proj){q.sx+=q.vx*dt;if(q.g){q.vy+=500*dt;q.y+=q.vy*dt;if(q.y>GY-6){q.y=GY-6;q.vy*=-.4;}}else{q.y=GY-8-Math.abs(Math.sin(b.t*10))*4;}
     if(!q.hit&&Math.abs(q.sx-PX)<8&&q.y>p.y-28&&q.y<p.y+2){q.hit=1;if(G.pw.fever>0||G.pw.giant>0)burst(q.sx,q.y,'#fcfcfc',8);else hurt();}}
@@ -196,7 +204,7 @@ function rbUpdate(dt,prevY){
   const bx0=b.sx+4,bx1=b.sx+b.w-4,by0=b.y-b.h;
   if(PX+5>bx0&&PX-5<bx1&&p.y>by0+3&&p.y-26<b.y){
     if((p.vy>0&&prevY<=by0+12)||G.pw.fever>0||G.pw.giant>0){if(b.inv<=0){b.hp--;b.inv=1.2;G.shake=.3;sfx('bosshit');burst(b.sx+b.w/2,by0,'#f8b800',14);floatText(b.sx+b.w/2,by0-8,d.trial?(b.hp>0?'COURAGE !':'RESPECT !'):d.hard&&b.hp>0?'UNE TÊTE DE MOINS !':b.hp>0?'AÏE !':'K.O. !');
-        if(b.hp<=0){if(d.trial||d.hard){b.st='flee';b.proj=[];}else{b.st='dying';b.vy=-320;b.proj=[];}giveBossBonus(d,PX,p.y);}else{b.st='back';b.vy=-420;}}
+        if(b.hp<=0){G.beat=G.beat||{};G.beat[b.key]=(G.beat[b.key]||0)+1;bossSay(b,SACRED.has(b.key)?['TU ES DIGNE !']:BYE,1);if(d.trial||d.hard){b.st='flee';b.proj=[];}else{b.st='dying';b.vy=-320;b.proj=[];}giveBossBonus(d,PX,p.y);}else{b.st='back';b.vy=-420;if(!SACRED.has(b.key))bossSay(b,OUCH,1);}}
       if(p.vy>0){p.vy=-520;p.jumps=1;}}
     else if(b.inv<=0&&!b.bit){b.bit=1;hurt();setTimeout(()=>{if(G.rb)G.rb.bit=0;},900);}
   }

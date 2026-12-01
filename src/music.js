@@ -213,5 +213,33 @@ function starStyle(){const base=buildStyle(G&&G.co||COUNTRIES[0],0,null),st=16;
   const ch=[0,3,4,3,0,3,4,4],bars=[];
   for(let b=0;b<4;b++)bars.push({sec:'F',bi:b,ch:ch[b],last:b===3});for(let b=0;b<4;b++)bars.push({sec:'B',bi:b,ch:ch[b+4],last:b===3});
   return {...base,c:'star',m,st,sc,n,deg,CT:[0,2,4],thA:[A1,A2,A1,A2,A1,A2,A1,A2],thB:[B1,B2,B1,B2,B1,B2,B1,B2],bars,intro:0,sig:{ld:'chip',ct:'whistle',arp:'sebene',pc:'sk'},k:52,night:false,fest:true,typ:'city'};}
-function auStar(on){if(!AU.ctx)return;try{if(on){if(AU.star)return;AU.star=1;AU.preStar=AU.next||AU.style;AU.next=null;AU.style=starStyle();AU.step=0;AU.bar=0;}
-  else{if(!AU.star)return;AU.star=0;const s=AU.preStar;AU.preStar=null;if(s){AU.style=s;AU.step=0;AU.bar=0;}}}catch(e){if(typeof telErr==='function')telErr(e,'auStar');}}
+function auStar(on){if(!AU.ctx)return;try{if(on){if(AU.star)return;AU.star=1;if(AU.fileGain)try{AU.fileGain.gain.setTargetAtTime(.15,AU.ctx.currentTime,.2);}catch(e){}AU.preStar=AU.next||AU.style;AU.next=null;AU.style=starStyle();AU.step=0;AU.bar=0;}
+  else{if(!AU.star)return;AU.star=0;const s=AU.preStar;AU.preStar=null;if(AU.fileSrc){AU.style=null;AU.next=null;try{AU.fileGain.gain.setTargetAtTime(1,AU.ctx.currentTime,.2);}catch(e){}}else if(s){AU.style=s;AU.step=0;AU.bar=0;}}}catch(e){if(typeof telErr==='function')telErr(e,'auStar');}}
+
+// ===================== MUSIQUE PAR LIEU =====================
+// 1) Dans un même pays, certains lieux ont une autre musique : le Sahara algérien sonne touareg, la côte kényane sonne taarab…
+//    (on emprunte le style d'un autre pays : code pays → style à utiliser)
+const MUSIC_PLACE={
+ dz:{'Tassili n’Ajjer':'shr','Taghit':'shr'},ly:{'Ghadamès':'shr','Akakus':'shr','Lacs d’Ubari':'shr'},ma:{'Merzouga':'shr'},
+ eg:{'Abou Simbel':'sd'},td:{'Tibesti':'shr','Ennedi':'shr','Djourab':'shr'},ml:{'Tombouctou':'ne','Gao':'ne'},
+ sn:{'Cap Skirring':'gm','Sine-Saloum':'gm'},ke:{'Lamu':'tz','Mombasa':'tz','Diani':'tz','Masai Mara':'msi','Amboseli':'msi'},
+ tz:{'Serengeti':'msi','Ngorongoro':'msi'},mr:{},
+};
+function placeStyleCo(co,place){const m=MUSIC_PLACE[co.c],z=co.ch&&co.ch[place],k=m&&z&&m[z.p0||z.p];return k?BY[k]||null:null;}
+
+// 2) Vraies musiques (fichiers) : déposer un .m4a / .mp3 dans public/music/ et le déclarer dans public/music/manifest.json
+//    clés : "sn/Dakar" (un lieu, nom français) > "sn" (tout le pays) > "region/O" (toute une région). Sinon : musique 8-bit du jeu.
+let MUSIC_FILES={};
+try{fetch('music/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{MUSIC_FILES=(j&&j.pistes)||{};}).catch(()=>{});}catch(e){}
+function musicFileFor(co,place){if(!co)return null;const z=co.ch&&co.ch[place],nm=z&&(z.p0||z.p);
+  return MUSIC_FILES[co.c+'/'+nm]||MUSIC_FILES[co.c]||MUSIC_FILES['region/'+co.r]||null;}
+const FILEBUF=new Map();
+function auFileStop(){const c=AU.ctx;if(!c||!AU.fileSrc)return;const g=AU.fileGain,s=AU.fileSrc,t=c.currentTime;
+  try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.6);s.stop(t+.7);}catch(e){}AU.fileSrc=null;AU.fileGain=null;}
+function auFile(url,fallback){const c=AU.ctx;if(!c)return;if(AU.fileUrl===url&&AU.fileSrc)return;AU.fileUrl=url;
+  const go=buf=>{if(AU.fileUrl!==url)return;auFileStop();AU.style=null;AU.next=null;const g=c.createGain(),src=c.createBufferSource(),t=c.currentTime;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(AU.star?.15:1,t+.8);src.buffer=buf;src.loop=true;src.connect(g);g.connect(AU.music);src.start();AU.fileSrc=src;AU.fileGain=g;};
+  if(FILEBUF.has(url))return go(FILEBUF.get(url));
+  fetch('music/'+url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(a=>c.decodeAudioData(a)).then(b=>{FILEBUF.set(url,b);go(b);})
+    .catch(()=>{if(AU.fileUrl===url){AU.fileUrl=null;MUSIC_FILES=Object.fromEntries(Object.entries(MUSIC_FILES).filter(([k,v])=>v!==url));if(fallback)fallback();}});}
+function musicFiles(o){if(o)MUSIC_FILES=o;return MUSIC_FILES;}
