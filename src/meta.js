@@ -1,6 +1,7 @@
 // ===================== PROGRESSION : PORTE-MONNAIE, PAYS BONUS, PASSEPORT PREMIUM, DÉFI DU JOUR, SÉRIES, TITRES =====================
-// Tout reste sur l'appareil (localStorage). Le Premium n'existe que dans l'appli Android (Google Play Billing) :
-// sur le web, isPremium() est toujours faux, même si quelqu'un modifie sa sauvegarde.
+// Tout reste sur l'appareil (localStorage).
+// Premium : appli Android → Google Play Billing (obligatoire sur le Play Store ; les codes promo Google marchent aussi).
+//           site web → code AO-XXXX-XXXX-XXXX vendu par toi, vérifié par /api/redeem (jamais dans l'appli Android : interdit par Google).
 
 // ---------- pays bonus : 3 offerts, 9 à débloquer avec beaucoup de cauris, 8 dans le Passeport Premium ----------
 var BONUS_FREE = ['shr', 'msi', 'kmt'];
@@ -9,7 +10,9 @@ var BONUS_PREM = ['kgo', 'dah', 'edo', 'sba', 'pjn', 'sol', 'knb', 'klw'];
 var PREM_ID = 'passeport_premium';
 var DAILY_REWARD = 250;
 
-function isPremium() { return !!(typeof NATIVE !== 'undefined' && NATIVE && SAVE.prem); }
+var WEB_BUY_URL = ''; // lien de paiement web (ex. Stripe Payment Link) : vide = bouton masqué
+function isNative() { return typeof NATIVE !== 'undefined' && !!NATIVE; }
+function isPremium() { return isNative() ? !!SAVE.prem : !!(SAVE.webPrem && SAVE.webCode); }
 function landOpen(co) {
   if (!co || !co.bonus) return true;
   if (BONUS_FREE.includes(co.c)) return true;
@@ -77,11 +80,14 @@ var TITLES = [
   ['d30', 'MAÎTRE DES DÉFIS', 'CHALLENGE MASTER', s => s.dailyN >= 30],
   ['s7', 'UNE SEMAINE DE VOYAGE', 'ONE WEEK ON THE ROAD', s => s.streak >= 7],
   ['s30', 'UN MOIS DE VOYAGE', 'ONE MONTH ON THE ROAD', s => s.streak >= 30],
+  ['kank', 'INITIÉ DU KANKOURANG', 'KANKURANG INITIATE', s => s.kank >= 1],
+  ['cult10', 'AMI DES CULTURES', 'FRIEND OF CULTURES', s => s.cult >= 10],
+  ['bida', 'HÉROS DU WAGADOU', 'HERO OF WAGADU', s => s.bida >= 1],
   ['t75', 'LÉGENDE DU CONTINENT', 'LEGEND OF THE CONTINENT', s => s.tampons >= 75]];
 function metaStats() {
   const v = COUNTRIES.filter(c => stOf(c.c).v);
   return { tampons: v.length, real: v.filter(c => !c.bonus).length, lieux: COUNTRIES.reduce((a, c) => a + plCount(stOf(c.c)), 0), tot: TOTPL(),
-    cauris: SAVE.cauris | 0, unl: (SAVE.unl || []).length, dailyN: SAVE.dailyN | 0, streak: (SAVE.streak && SAVE.streak.best) | 0 };
+    cauris: SAVE.cauris | 0, kank: ((SAVE.boss || {}).kank) | 0, bida: ((SAVE.boss || {}).bida) | 0, cult: COUNTRIES.filter(c => stOf(c.c).cult).length, unl: (SAVE.unl || []).length, dailyN: SAVE.dailyN | 0, streak: (SAVE.streak && SAVE.streak.best) | 0 };
 }
 function titleName(t) { return LANG === 'en' ? t[2] : t[1]; }
 function checkTitles() {
@@ -126,6 +132,7 @@ async function premRefresh() {
   const B = billing(); if (!B) return;
   try {
     const { purchases } = await B.getPurchases({ productType: 'inapp' });
+    for (const p of purchases || []) if (premOk(p) && p.isAcknowledged === false && p.purchaseToken) { try { await B.acknowledgePurchase({ purchaseToken: p.purchaseToken }); } catch (e) { } } // code promo Google utilisé dans le Play Store
     const ok = (purchases || []).some(premOk);
     if (ok !== !!SAVE.prem) { SAVE.prem = ok; persist(); applyFeatures(); if (SCREEN === 'shop') buildShop(); }
   } catch (e) { if (typeof telErr === 'function') telErr(e, 'billing'); }
@@ -145,6 +152,27 @@ async function premRestore() {
   const B = billing(); if (!B) return; shopMsg('RECHERCHE DE TES ACHATS…');
   try { await B.restorePurchases(); } catch (e) { }
   await premRefresh(); shopMsg(SAVE.prem ? 'PASSEPORT PREMIUM RESTAURÉ' : 'AUCUN ACHAT TROUVÉ SUR CE COMPTE GOOGLE'); buildShop();
+}
+
+// ---------- version web : code Premium ----------
+async function redeemCode(code, silent) {
+  try {
+    const r = await fetch('api/redeem', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: String(code).slice(0, 40) }) });
+    if (r.status === 429) { if (!silent) shopMsg('TROP D’ESSAIS : RÉESSAIE DANS 10 MINUTES'); return null; }
+    if (!r.ok) { if (!silent) shopMsg('VÉRIFICATION IMPOSSIBLE POUR LE MOMENT'); return null; }
+    const j = await r.json(); return !!j.ok;
+  } catch (e) { if (!silent) shopMsg('PAS DE CONNEXION : RÉESSAIE PLUS TARD'); return null; }
+}
+async function useCode() {
+  const el = $('codeIn'); if (!el) return; const code = el.value.trim(); if (!code) return;
+  shopMsg('VÉRIFICATION DU CODE…'); const ok = await redeemCode(code);
+  if (ok === true) { SAVE.webCode = code.toUpperCase(); SAVE.webPrem = 1; persist(); applyFeatures(); checkTitles(); sfx('powup'); buildShop(); shopMsg('MERCI ! PASSEPORT PREMIUM ACTIVÉ'); }
+  else if (ok === false) { sfx('hit'); shopMsg('CODE INCONNU : VÉRIFIE LES LETTRES ET LES CHIFFRES'); }
+}
+async function webRecheck() { // au démarrage : un code annulé est retiré ; sans réseau, on garde le Premium
+  if (isNative() || !SAVE.webCode) return;
+  const ok = await redeemCode(SAVE.webCode, true);
+  if (ok === false) { SAVE.webPrem = 0; persist(); applyFeatures(); }
 }
 
 // ---------- ce que débloque le Premium : le mode Aventure ----------
@@ -214,7 +242,9 @@ function buildShop() {
     <ul class="small" style="color:#fcfcfc"><li>${tr('8 pays bonus de légende : Kongo, Dahomey, Bénin-Edo, Saba, Prêtre Jean, Soléya (et son armure solaire), Kanem-Bornou, Kilwa')}</li>
      <li>${tr('Le mode AVENTURE : un vrai jeu de plateforme, 8 lieux par pays, des boss')}</li><li>${tr('Pas de publicité, pas d’abonnement, pour toujours')}</li></ul>
     <div class="btns">${prem ? `<span class="ok">${tr('PASSEPORT PREMIUM ACTIF · MERCI !')}</span>` : B ? `<button class="btn red big" id="buyBtn">${tr('ACHETER')} · ${esc(price)}</button><button class="btn ghost" id="restBtn">${tr('RESTAURER MES ACHATS')}</button>`
-      : `<span class="small">${tr('Disponible dans l’appli Android Afrika Odyssey (Google Play).')}</span>`}</div>
+      : isNative() ? `<span class="small">${tr('ACHATS INDISPONIBLES POUR LE MOMENT')}</span>`
+      : `${WEB_BUY_URL ? `<a class="btn red big" href="${esc(WEB_BUY_URL)}" target="_blank" rel="noopener">${tr('ACHETER')} · ${esc(price)}</a>` : ''}
+         <span class="codebox"><input id="codeIn" maxlength="24" placeholder="AO-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" aria-label="Code Premium"><button class="btn" id="codeBtn">${tr('J’AI UN CODE')}</button></span>`}</div>
     <p class="small" id="shopMsg" style="color:var(--gold)"></p></div>
    <h3 class="lbl">${tr('PAYS BONUS')} · ${lands.filter(landOpen).length}/${lands.length} ${tr('OUVERTS')}</h3>
    <p class="small">${tr('3 offerts, 9 à débloquer avec tes cauris (tu les gagnes en jouant, avec le défi du jour et ta série de jours), 8 dans le Passeport Premium.')}</p>
@@ -223,6 +253,7 @@ function buildShop() {
   box.querySelectorAll('[data-unl]').forEach(b => b.onclick = () => { const co = BY[b.dataset.unl]; if (unlockLand(co.c)) { sfx('powup'); buildShop(); toast(tr('PAYS DÉBLOQUÉ : ') + co.n.toUpperCase()); } else sfx('hit'); });
   if ($('buyBtn')) $('buyBtn').onclick = () => { sfx('click'); premBuy(); };
   if ($('restBtn')) $('restBtn').onclick = () => { sfx('click'); premRestore(); };
+  if ($('codeBtn')) { $('codeBtn').onclick = () => { sfx('click'); useCode(); }; $('codeIn').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') useCode(); }; }
   trDom(box);
 }
 
@@ -249,5 +280,5 @@ function buildTitles() {
   if (st && st.n > 1) setTimeout(() => toast('🔥 ' + tr('SÉRIE') + ' ' + st.n + ' ' + tr('JOURS') + ' · +' + st.gain + ' ' + tr('CAURIS'), 3500), 900);
   else if (st) setTimeout(() => toast(tr('BONUS DU JOUR') + ' : +' + st.gain + ' ' + tr('CAURIS'), 3000), 900);
   META_READY = true;
-  premRefresh();
+  premRefresh(); webRecheck();
 })();

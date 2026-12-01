@@ -1,0 +1,38 @@
+# Génère des codes Premium pour la version web (dépôt privé : seul toi vois le résultat).
+# Actions → « Générer des codes Premium » → Run workflow → nombre + premier numéro.
+# Le fichier CSV est dans l'artefact « codes-premium » (supprimé automatiquement après 3 jours).
+name: Générer des codes Premium
+on:
+  workflow_dispatch:
+    inputs:
+      nombre:
+        description: 'Nombre de codes (1 à 500)'
+        required: true
+        default: '10'
+      premier:
+        description: 'Premier numéro (ne réutilise jamais une plage déjà donnée ; vide = automatique)'
+        required: false
+        default: ''
+permissions:
+  contents: read
+jobs:
+  codes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Générer
+        env:
+          CODE_SECRET: ${{ secrets.CODE_SECRET }}
+          NOMBRE: ${{ inputs.nombre }}
+          PREMIER: ${{ inputs.premier }}
+        run: |
+          if [ -z "$PREMIER" ]; then PREMIER=$(( GITHUB_RUN_NUMBER * 500 )); fi
+          node scripts/codes.mjs "$NOMBRE" "$PREMIER" > /dev/null
+          echo "Codes générés à partir du n° $PREMIER (voir l'artefact)." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: codes-premium
+          path: out/*.csv
+          retention-days: 3

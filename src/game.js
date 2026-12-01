@@ -47,7 +47,7 @@ const MISSIONS=[
 function newMission(){const used=new Set([...G.mis.map(m=>m[0]),...G.misDone]);const pool=MISSIONS.filter(m=>!used.has(m[0]));return pool.length?pick(pool):null;}
 // ---------- événements surprises ----------
 const EVENTS={night:['LA NUIT TOMBE : CAURIS LUMINEUX x2',14],monsoon:['SAISON DES PLUIES !',10],masks:['DANSE DES MASQUES : REBONDIS !',8],market:['JOUR DE MARCHÉ : ATTRAPE LES FRUITS !',8],boss:['',24],boss2:['',24],rain:['PLUIE DE CAURIS !',6],herd:['GRANDE MIGRATION ! REBONDIS !',7],fest:['C’EST LA FÊTE !',7],storm:['HARMATTAN ! CAURIS x2',7],
- ride:['',6.5],moon:['NOIX DE KOLA : SAUT LUNAIRE !',6],giant:['ATTENTION : CHÈVRE GÉANTE !',6],flash:['DÉFI ÉCLAIR : 15 CAURIS EN 8 S',8],portal:['PORTAIL MYSTÈRE : HAUT OU BAS ?',5]};
+ ride:['',6.5],moon:['NOIX DE KOLA : SAUT LUNAIRE !',6],giant:['ATTENTION : CHÈVRE GÉANTE !',6],flash:['DÉFI ÉCLAIR : 15 CAURIS EN 8 S',8],portal:['PORTAIL MYSTÈRE : HAUT OU BAS ?',5],culture:['',9]};
 
 function newRun(mode,o={}){
   G={mode,dist:0,v:95,t:0,lives:3,score:0,cauris:0,combo:0,maxCombo:0,mult:1,hit:0,bounces:0,animalBounces:0,itemsGot:0,events:0,rides:0,portals:0,streak:0,maxStreak:0,
@@ -102,7 +102,7 @@ function spawnChunk(){
   if(G.mode!=='demo'&&seg.item&&!seg.itemDone&&x>seg.start+40&&x<seg.end-170){seg.itemDone=true;const st=stOf(seg.co.c);let idx=st.items.findIndex(v=>!v);if(idx<0)idx=Math.floor(Math.random()*3);
     G.plats.push({x:x+30,y:GY-54,w:84});addCoins(x+38,4,18,()=>GY-64);G.ents.push({type:'item',idx,cc:seg.co.c,x:x+72,y:GY-84});G.next=x+170;return;}
   const d=clamp(G.t/240,0,1);let len=110;
-  if(ev==='boss'||ev==='masks'||ev==='market'){addCoins(x+10,6,16,i=>GY-12-(i%2)*16);G.next=x+150;return;}
+  if(ev==='boss'||ev==='masks'||ev==='market'||ev==='culture'){addCoins(x+10,6,16,i=>GY-12-(i%2)*16);G.next=x+150;return;}
   if(ev==='fest'){G.ents.push({type:'obst',k:'drum',x:x+40,y:GY,w:mobDims('drum')[0],h:mobDims('drum')[1],n:1,vx:0,big:1});addCoins(x+20,6,14,i=>GY-96-Math.sin(i/5*Math.PI)*12);G.next=x+150;return;}
   if(ev==='flash'||ev==='storm'&&Math.random()<.3){addCoins(x+10,8,14,i=>GY-12-((i%4)<2?0:20));G.next=x+130;return;}
   if(ev==='moon'){addCoins(x+10,7,16,i=>GY-110-Math.sin(i/6*Math.PI)*30);if(Math.random()<.5)addObst(x+60,pick(S.st));G.next=x+150;return;}
@@ -133,7 +133,7 @@ function doPortal(co){G.portals++;G.phase='run';const cur=G.plan[G.pi];cur.end=G
 
 // ---------- événements ----------
 function startEvent(){
-  const keys=Object.keys(EVENTS).filter(k=>k!==G.lastEv&&!(k==='ride'&&G.co.bonus&&G.co.c!=='sol'));const k=pick(keys);G.lastEv=k;const [name,dur]=EVENTS[k];
+  const keys=Object.keys(EVENTS).filter(k=>k!==G.lastEv&&!(k==='ride'&&G.co.bonus&&G.co.c!=='sol')&&!(k==='culture'&&!CULTURE[G.co.c]));if(keys.includes('culture'))keys.push('culture','culture');const k=pick(keys);G.lastEv=k;const [name,dur]=EVENTS[k];
   G.ev={k,t:0,dur,acc:0};G.events++;
   let label=name;
   if(k==='ride'){const nm=VEH[G.co.c]||'TAXI-BROUSSE';label='EN '+nm+' !';G.rides++;G.ride={cc:G.co.c,nm};G.p.y=GY-32;G.p.vy=-260;G.p.ground=false;sfx('honk');}
@@ -145,6 +145,7 @@ function startEvent(){
   if(k==='monsoon'){G.flashT=.25;sfx('thunder');}
   if(k==='masks'){auMood('sped');sfx('gong');}
   if(k==='market')sfx('cheer');
+  if(k==='culture'){const c=cultureOf(G.co.c);G.ev.kind=c.kind;label=c.n;cardShow(G.co.c);stOf(G.co.c).cult=1;auMood('sped');sfx(c.kind==='masks'?'gong':'cheer');}
   if(k==='boss'||k==='boss2'){G.ev.k='boss';rbStart();return;}
   G.evBan={t:0,txt:label};sfx('zone');
 }
@@ -163,6 +164,7 @@ function updEvent(dt){
   if(e.k==='herd'&&e.acc>.6&&e.t<e.dur-1.2){e.acc=0;const k=Math.random()<.5?'zebra':'gnu';addObst(G.dist+W+40,k,{soft:1,vx:-70});}
   if(e.k==='fest'&&e.acc>.08){e.acc=0;G.parts.push({x:rnd(0,W),y:-4,vx:rnd(-20,20),vy:rnd(40,90),life:2.5,col:pick(['#f8b800','#e40058','#00a800','#3cbcfc','#fcfcfc']),s:2});}
   if(e.k==='storm'&&e.acc>.03){e.acc=0;G.parts.push({x:W+4,y:rnd(20,GY),vx:-rnd(260,420),vy:rnd(-10,20),life:1.6,col:pick(['#e0a878','#d8a060','#fce0a8']),s:2});}
+  if(e.k==='culture'){if(e.kind==='masks'){if(e.acc>.75&&e.t<e.dur-1){e.acc=0;addObst(G.dist+W+40,'mask',{soft:1,vx:-25});}}else if(e.acc>.08){e.acc=0;const fc=flagCols(G.co.c);G.parts.push({x:rnd(0,W),y:-4,vx:rnd(-20,20),vy:rnd(40,90),life:2.5,col:fc.length?pick(fc):'#f8b800',s:2});}}
   if(e.k==='masks'&&e.acc>.75&&e.t<e.dur-1){e.acc=0;addObst(G.dist+W+40,'mask',{soft:1,vx:-25});if(Math.random()<.5)sfx('call');}
   if(e.k==='market'&&e.acc>.42&&e.t<e.dur-.8){e.acc=0;G.ents.push({type:'fruit',x:G.dist+W+10,y:GY-rnd(20,60),vx:rnd(-90,-40),vy:rnd(-260,-160),e:pick(['🥭','🍌','🍍','🥥','🍉','🥑'])});}
   if(e.k==='boss'){if(e.t>=e.dur&&G.rb&&G.rb.st!=='dying'&&G.rb.st!=='flee')endEvent();}
@@ -290,7 +292,7 @@ function drawBG(sc,labels){
   const pal=paletteOf(sc),t=G.t;FADE=sc.sky[1];
   if(!sc.nightLit)drawSky(ctx,sc,t);if(sc.c==='sol')drawSolSky(ctx,G.dist,t);drawFarScene(ctx,sc,G.dist,t);if(sc.sty)drawStyleDecor(ctx,sc,G.dist,t);
   drawMonuments(ctx,sc,G.dist,t,labels);drawAnimals(ctx,sc,G.dist,t);drawFlora(ctx,sc,G.dist,pal);if(sc.sty)drawStyleProps(ctx,sc,G.dist,t);
-  if(sc.f||(G.ev&&(G.ev.k==='fest'||G.ev.k==='masks'))||G.partyT>0)drawCrowd(ctx,G.dist,t,sc.co||G.co);drawBunting(ctx,sc,G.dist,t);
+  if(sc.f||(G.ev&&(G.ev.k==='fest'||G.ev.k==='masks'||G.ev.k==='culture'))||G.partyT>0)drawCrowd(ctx,G.dist,t,sc.co||G.co);drawBunting(ctx,sc,G.dist,t);
   drawGround(ctx,sc,G.dist,G.pits);
 }
 function render(){
@@ -349,7 +351,7 @@ function render(){
   for(const tx of G.texts)txt(tx.txt,Math.round(tx.x*RS),Math.round(tx.y*RS),tx.col,'center');
   drawWarp();
   quantize();
-  hudBegin();if(G.mode!=='demo'){drawTopHUD();drawPop();drawEvBan();if(G.ready>0)txt(G.ready>1.1?'PRET ?':'PARTEZ !',NW/2,84,'#f8b800','center',16);}hudEnd();
+  hudBegin();if(G.mode!=='demo'){drawTopHUD();drawPop();drawEvBan();drawCard();if(G.ready>0)txt(G.ready>1.1?'PRET ?':'PARTEZ !',NW/2,84,'#f8b800','center',16);}hudEnd();
 }
 const HEART=['.XX.XX.','XXXXXXX','XXXXXXX','.XXXXX.','..XXX..','...X...'];
 function pxCauri(x,y){TC.drawImage(cauriCanvas(),x-1,y-1);}
@@ -369,6 +371,12 @@ function drawTopHUD(){
 function drawPop(){const s=G.pop;if(!s)return;const k=Math.min(1,s.t*6),y=Math.round(34-(1-k)*20),nm=asc(s.co.n.toUpperCase()),pl=asc(s.place.toUpperCase()).slice(0,22),w=Math.max(nm.length*16,pl.length*8)+50,x=Math.round(NW/2-w/2);
   R(TC,x,y,w,34,'#000');R(TC,x,y,w,2,'#f8b800');R(TC,x,y+32,w,2,'#f8b800');drawFlag(TC,s.co.c,x+6,y+7,30,20);TC.strokeStyle='#fcfcfc';TC.strokeRect(x+5.5,y+6.5,31,21);
   txt(nm,x+44,y+5,'#fcfcfc','left',16,false);txt(pl,x+44,y+23,'#f8b800','left',8,false);}
+// carte culture : nom + explication sur 2 lignes, 6 secondes, en bas de l'écran (calque HUD net)
+function cardShow(k){const c=CULTURE[k]?cultureOf(k):cardOf(k);if(!c||!G)return;G.card={t0:G.t,n:c.n,d:c.d};}
+function drawCard(){const c=G.card;if(!c)return;const dt=G.t-c.t0;if(dt>6.5||dt<0){G.card=null;return;}
+  const k=Math.min(1,dt*5,(6.5-dt)*4),lines=wrap(asc(c.d),37).slice(0,2),w=NW-40,h=16+lines.length*10,x=20,y=Math.round(NH-h-18+(1-k)*30);
+  TC.globalAlpha=k;R(TC,x,y,w,h,'rgba(0,0,0,.82)');R(TC,x,y,w,2,'#f8b800');R(TC,x,y,3,h,'#f8b800');
+  txt('★ '+asc(c.n),x+8,y+4,'#f8b800','left',8,false);lines.forEach((l,i)=>txt(l,x+8,y+15+i*10,'#fcfcfc','left',8,false));TC.globalAlpha=1;}
 function drawEvBan(){const b=G.evBan;if(!b)return;if(b.t<.5&&Math.floor(b.t*10)%2)return;const s=asc(tr(b.txt)).slice(0,38),w=s.length*8+12,x=Math.round(NW/2-w/2),y=G.pop?72:40;R(TC,x,y,w,14,'#e40058');R(TC,x,y+14,w,2,'#000');txt(s,NW/2,y+3,'#fcfcfc','center',8,false);}
 let HEARTURL=null;
 function hud(){
@@ -448,7 +456,7 @@ function showDetail(co){
   box.innerHTML=`<button class="btn ghost close" id="dBack">✕</button><h2>${co.n.toUpperCase()}</h2>${co.terr?`<p class="small">${co.terr}</p>`:''}
   <div class="cardinfo"><div id="dFlag"></div><div class="info">
    <b>CAPITALE</b><span>${co.cap}</span><b>BONJOUR</b><span>« ${co.hi} »</span><b>MUSIQUE</b><span>${co.gn}</span><b>INSTRUMENTS</b><span>${co.ins}</span><b>TENUE</b><span>${co.on}</span>
-   <b>SYMBOLE</b><span>${iconHTML(co.em[0],12,20)} ${co.em[1]}</span><b>VISITES</b><span>${s.v} · ${fmtT(s.t)}</span></div></div>
+   <b>SYMBOLE</b><span>${iconHTML(co.em[0],12,20)} ${co.em[1]}</span>${CULTURE[co.c]?`<b>CULTURE</b><span>${s.cult?esc(cultureOf(co.c).n)+' — '+esc(cultureOf(co.c).d):tr('??? À DÉCOUVRIR EN JOUANT DANS CE PAYS')}</span>`:''}<b>VISITES</b><span>${s.v} · ${fmtT(s.t)}</span></div></div>
   <div class="lbl">LES LIEUX (${plCount(s)}/${co.ch.length} VISITÉS)</div><div class="chaps">${co.ch.map((c,i)=>`<div><b style="color:var(--gold)">${s.pl&(1<<i)?c.p.toUpperCase():'??? LIEU À DÉCOUVRIR'}</b><br>${s.pl&(1<<i)?c.txt:'Cours encore : ce lieu peut apparaître à tout moment.'}</div>`).join('')}</div>
   <div class="lbl">SOUVENIRS</div><div class="items">${co.items.map((it,i)=>`<div class="item${s.items[i]?'':' no'}">${iconHTML(it[0])}<span>${it[1]}</span></div>`).join('')}</div>
   <p class="small">LE SAVAIS-TU ? ${co.fact}</p>
@@ -614,6 +622,7 @@ function galInfo(s,lk){const co=s.co,sc=s.sc,ms=MOBSETS[mobKey(sc)]||{},mobs=[..
    <div class="gl"><b>${tr('OBSTACLES ET ENNEMIS')}</b>${mobs.map(k=>img(mobCanvas(k,0),k)).join('')}</div>
    <div class="gl"><b>${tr('ANIMAUX DU DÉCOR')}</b>${fa||' —'}</div>
    <div class="gl"><b>${tr('SOUVENIRS')}</b>${co.items.map(it=>img(pixIcon(it[0],12),it[1])).join('')}</div>
+   ${CULTURE[co.c]?`<div class="gl"><b>${tr('CULTURE')}</b> ${esc(cultureOf(co.c).n)} · ${esc(cultureOf(co.c).d)}</div>`:''}
    <div class="gl"><b>${tr('TENUE')}</b> ${esc(co.on||'—')} · <b>${tr('MUSIQUE')}</b> ${esc(co.gn||'')}${co.ins?' · '+esc(co.ins):''}</div>
    <div class="gl"><b>${tr('TOUS LES LIEUX')}</b><div class="gz">${co.ch.map((c,i)=>`<button class="btn ${i===GAL.zi?'red':'ghost'}" data-gz="${i}">${i+1}. ${esc(nm(i))}${c.n&&seen(i)?' ☾':''}</button>`).join('')}</div></div>`;
   $('galSel').value=String(GAL.ci);trDom($('gallery'));}

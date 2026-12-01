@@ -43,3 +43,11 @@ Ensuite, à chaque push : Vercel construit le déploiement, mais ne le met sur `
 
 ## Progression et boutique (v21)
 - `tests/game/meta.spec.mjs` (12 tests) : 20 pays bonus répartis 3 / 9 / 8, aucun pays fermé tiré en partie (3 000 tirages), déblocage aux cauris, Premium impossible sur le web même en trichant, boutique, fin de partie → porte-monnaie, défi du jour (déterministe, récompensé une fois), série de jours, titres, aides des pouvoirs, galerie verrouillée / mode créateur, traduction anglaise.
+
+## Cultures, Kankourang, Bida, codes (v22)
+- `tests/game/culture.spec.mjs` :
+  - une culture par pays réel (format, longueur) ;
+  - l'événement culture et sa carte (Sénégal, Mali, Éthiopie, Bénin), jamais dans un pays sans culture ;
+  - l'épreuve du Kankourang, Bida à 7 têtes (une tête de moins à chaque coup) ;
+  - la GALERIE visible sur le titre en paysage.
+- `tests/unit/codes.test.mjs` : génération et vérification des codes, falsification (500 essais), normalisation, codes annulés, API `/api/redeem`, limite anti force brute.

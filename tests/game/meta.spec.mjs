@@ -34,10 +34,10 @@ test('Premium impossible sur le web, même en trichant dans la sauvegarde ; Aven
     sba: A.landOpen(A.COUNTRIES.find(c => c.c === 'sba')) }; A.SAVE.prem = false; A.applyFeatures(); return out; });
   expect(r).toEqual({ p: false, adv: false, btn: 'none', sba: false });
 });
-test('boutique : 20 cartes, bouton de déblocage qui fonctionne, message Android sur le web', async () => {
+test('boutique : 20 cartes, bouton de déblocage qui fonctionne, champ « J’ai un code » sur le web', async () => {
   await reset();
   const r = await run(() => { const A = __AO; A.SAVE.wallet = 6000; A.show('shop'); const cards = document.querySelectorAll('#shopBox .card').length; document.querySelector('[data-unl="ksh"]').click();
-    const out = { cards, w: A.SAVE.wallet, unl: A.SAVE.unl.slice(), web: /Android/.test(document.getElementById('shopBox').textContent), buy: !!document.getElementById('buyBtn') }; A.show('title'); return out; });
+    const out = { cards, w: A.SAVE.wallet, unl: A.SAVE.unl.slice(), web: !!document.getElementById('codeIn'), buy: !!document.getElementById('buyBtn') }; A.show('title'); return out; });
   expect(r).toEqual({ cards: 20, w: 1000, unl: ['ksh'], web: true, buy: false });
 });
 test('la fin de partie verse les cauris dans le porte-monnaie et propose de rejouer', async () => {
@@ -64,7 +64,7 @@ test('série de jours : +1 si hier, remise à 1 sinon, récompense plafonnée à
 test('titres : gagnés une seule fois', async () => {
   await reset();
   const r = await run(() => { const A = __AO; const old = A.SAVE.cauris; A.SAVE.cauris = 6000; const a = A.checkTitles().map(t => t[0]); const b = A.checkTitles().length; A.SAVE.cauris = old; return { a: a.includes('c5k'), b, n: A.TITLES.length }; });
-  expect(r).toEqual({ a: true, b: 0, n: 16 });
+  expect(r).toEqual({ a: true, b: 0, n: 19 });
 });
 test('aide la première fois qu’on ramasse un pouvoir, pas la deuxième', async () => {
   await reset();
@@ -84,4 +84,15 @@ test('anglais : boutique et défi traduits', async ({ browser }, ti) => {
   const t = await p2.evaluate(() => { __AO.show('shop'); return document.getElementById('shopBox').textContent + ' ' + document.getElementById('dailyBtn').textContent; });
   await guard(p2); await p2.context().close();
   expect(t).toMatch(/PREMIUM PASSPORT/); expect(t).toMatch(/DAILY CHALLENGE/); expect(t).not.toMatch(/À DÉPENSER|DÉFI DU JOUR|ACHAT UNIQUE/);
+});
+test('code Premium web : un code accepté par le serveur active le Premium, un code refusé non', async () => {
+  await reset();
+  const r = await run(async () => { const A = __AO; const real = window.fetch; const out = {};
+    window.fetch = async () => ({ ok: true, status: 200, json: async () => ({ ok: false }) });
+    A.show('shop'); document.getElementById('codeIn').value = 'AO-0000-0000-0000'; document.getElementById('codeBtn').click(); await new Promise(r => setTimeout(r, 50)); out.bad = A.isPremium();
+    window.fetch = async () => ({ ok: true, status: 200, json: async () => ({ ok: true, serial: 1 }) });
+    document.getElementById('codeIn').value = 'ao-0001-57h1-rdxw'; document.getElementById('codeBtn').click(); await new Promise(r => setTimeout(r, 50));
+    out.good = A.isPremium(); out.adv = A.FEATURES.adventure; out.sba = A.landOpen(A.COUNTRIES.find(c => c.c === 'sba'));
+    window.fetch = real; A.SAVE.webPrem = 0; A.SAVE.webCode = null; A.applyFeatures(); A.show('title'); return out; });
+  expect(r).toEqual({ bad: false, good: true, adv: true, sba: true });
 });

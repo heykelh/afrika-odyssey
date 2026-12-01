@@ -29,7 +29,7 @@ const MOB={
  sandcastle:{k:'st',pal:{S:'#F8D878',s:'#D8A060',F:'#E40058',K:'#AC7C00'},f:[["......F.......","......FF......","......s.......","S.S..SSS..S.S.","SSS..SSS..SSS.","SSS.SSSSS.SSS.","SSSSSSSSSSSSS.","SSSsSSSSSsSSS.","SSSSSSKSSSSSS.","SSSSSKKKSSSSS.","sssssssssssss."]]},
 };
 // cauri : coquillage brillant, fente dentelée au centre, reflets nacrés et liseré doré
-const CAURI_BMP=["...OOOOO...","..OHHBBBO..",".OHHBBBBMO.",".OHBBDBBMO.","OHBBTDTBMSO","OHBBDDDBMSO","OHBBTDTBMSO","OBBBDDDBMSO","OBBBTDTBMSO","OBBBDDDBMSO","OBBBTDTMMSO",".OBBBDBMMO.",".OMMMMMMSO.","..OSMMMSO..","...OOOOO..."];
+const CAURI_BMP=["..OOOOO..",".OHHBBBO.","OHHBDBBMO","OHBTDTBMO","OHBDDDBSO","OBBTDTBSO","OBBDDDMSO","OBBTDTMSO","OBBBDMMSO",".OMMMMSO.","..OOOOO.."];
 const CAURI_PAL={O:'#3C1C06',B:'#FAECC8',M:'#E6C080',S:'#B07838',H:'#FFFFFF',D:'#6C340A',T:'#FFFAE8'};
 const MOBC=new Map();
 function bmpCanvas(rows,pal,outline){const w=Math.max(...rows.map(r=>r.length)),h=rows.length;const cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');for(let y=0;y<h;y++)for(let x=0;x<rows[y].length;x++){const k=rows[y][x];if(k!=='.'){let col=pal[k]||MOBPAL[k]||'#ff00ff';if(outline)col=volShade(rows,x,y,k,col);c.fillStyle=col;c.fillRect(x,y,1,1);}}return nesify(cv,outline);}
