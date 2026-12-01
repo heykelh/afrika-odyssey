@@ -28,7 +28,7 @@ jobs:
       VERSION_NAME: ${{ github.event.inputs.version_name || github.ref_name }}
       VERSION_CODE: ${{ github.run_number }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Vérifier les secrets de signature
         env:
