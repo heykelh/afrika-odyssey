@@ -31,8 +31,8 @@ jobs:
         run: npm audit --audit-level=high --omit=dev
       - name: Tests unitaires, API, sécurité, build (Vitest + fast-check)
         run: npm run test:unit
-      - name: Navigateurs (Chromium + WebKit = Safari iPhone)
-        run: npx playwright install --with-deps chromium webkit
+      - name: Navigateur (Chromium ; le vrai Safari est testé chaque nuit dans « Tests étendus »)
+        run: npx playwright install --with-deps chromium
       - name: Tests du jeu (données, décors, gameplay, bots, stress, perf, compat)
         run: npm run test:game
       - name: Rapport

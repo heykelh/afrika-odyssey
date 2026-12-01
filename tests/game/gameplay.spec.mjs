@@ -57,7 +57,7 @@ for (const n of [500, 1000, 1500, 2000, 2500]) {
 for (const k of ['magnet', 'shield', 'x2', 'slow', 'heart', 'fever', 'wings', 'giant', 'speed', 'afrika']) {
   test(`bonus « ${k} » : s’active puis s’arrête proprement`, async () => {
     const r = await run(k => { __H.startRun(); const A = __AO, G = A.G; const l0 = G.lives; A.getPow(k, 100, 100); const on = k === 'heart' ? G.lives === l0 + 1 : k === 'shield' ? G.pw.shield === 1 : G.pw[k] > 0;
-      __H.sim(16, { god: true }); return { on, off: k === 'heart' || k === 'shield' ? true : !(G.pw[k] > 0), star: !!A.AU.star }; }, k);
+      __H.sim(16, { god: true, nopow: true }); return { on, off: k === 'heart' || k === 'shield' ? true : !(G.pw[k] > 0), star: !!A.AU.star }; }, k);
     expect(r.on).toBe(true); expect(r.off).toBe(true); expect(r.star).toBe(false);
   });
 }

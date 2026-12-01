@@ -5,6 +5,7 @@ const cv=document.getElementById('game'),ctx=cv.getContext('2d',{willReadFrequen
 const hcv=document.getElementById('hudcv'),hctx=hcv.getContext('2d'),HUDS=3;let TC=ctx;
 function hudBegin(){hctx.setTransform(1,0,0,1,0,0);hctx.clearRect(0,0,hcv.width,hcv.height);hctx.setTransform(HUDS,0,0,HUDS,0,0);hctx.imageSmoothingEnabled=false;TC=hctx;}
 function hudEnd(){TC=ctx;}
+let hudT=0,hudKey='';
 const NW=320,NH=180,RS=NW/W,PX=100,FONT='"Press Start 2P",ui-monospace,monospace';
 const CHL=1750;
 // ---------- palette NES + tramage ----------
@@ -351,7 +352,9 @@ function render(){
   for(const tx of G.texts)txt(tx.txt,Math.round(tx.x*RS),Math.round(tx.y*RS),tx.col,'center');
   drawWarp();
   quantize();
-  hudBegin();if(G.mode!=='demo'){drawTopHUD();drawPop();drawEvBan();drawCard();if(G.ready>0)txt(G.ready>1.1?'PRET ?':'PARTEZ !',NW/2,84,'#f8b800','center',16);}hudEnd();
+  // HUD redessiné ~30 fois/s (largement assez pour du texte) : économise du temps CPU sur les petits téléphones
+  const hn=performance.now();if(hudKey!==G.mode+G.ended||hn-hudT>=30){hudKey=G.mode+G.ended;hudT=hn;
+    hudBegin();if(G.mode!=='demo'){drawTopHUD();drawPop();drawEvBan();drawCard();if(G.ready>0)txt(G.ready>1.1?'PRET ?':'PARTEZ !',NW/2,84,'#f8b800','center',16);}hudEnd();}
 }
 const HEART=['.XX.XX.','XXXXXXX','XXXXXXX','.XXXXX.','..XXX..','...X...'];
 function pxCauri(x,y){TC.drawImage(cauriCanvas(),x-1,y-1);}
