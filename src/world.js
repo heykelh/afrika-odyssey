@@ -30,7 +30,22 @@ mudmosque(c,x,g){const s=fd('#a9653a'),d=fd('#7f4423'),st=fd('#5a2f17');R(c,x,g-
 dogon(c,x,g){P(c,[x-10,g,x-10,g-90,x+170,g-100,x+170,g],fd('#a0522d'));P(c,[x-10,g-90,x+170,g-100,x+170,g-104,x-10,g-96],fd('#b8693a'));for(let i=0;i<7;i++){const xx=x+i*23,yy=g-20-hsh(i)*30;R(c,xx,yy,12,16,fd('#c08050'));P(c,[xx-3,yy,xx+15,yy,xx+6,yy-10],fd('#d9b26f'));}},
 agadez(c,x,g){const s=fd('#b7754a'),st=fd('#5a2f17');R(c,x,g-30,80,30,s);P(c,[x+28,g-30,x+52,g-30,x+44,g-150,x+36,g-150],s);for(let k=0;k<9;k++)R(c,x+30+k*.9,g-40-k*12,20-k*1.8,1.8,st);C(c,x+40,g-153,3,fd('#f0e0b0'));},
 dunes(c,x,g){for(let i=0;i<3;i++){c.fillStyle=fd(['#e8b06a','#d9984e','#f0c27e'][i],.15);c.beginPath();c.moveTo(x+i*50-30,g);c.quadraticCurveTo(x+i*50+30,g-50-i*12,x+i*50+110,g);c.fill();}},
-statue(c,x,g){const s=fd('#5a5248'),d=fd('#3e3832');P(c,[x,g,x+30,g-40,x+100,g-40,x+130,g],fd('#8a7a5a'));R(c,x+52,g-120,10,80,s);R(c,x+64,g-110,9,70,d);C(c,x+57,g-126,6,s);C(c,x+69,g-115,5,d);P(c,[x+60,g-118,x+90,g-150,x+94,g-146,x+66,g-112],s);C(c,x+92,g-152,4,d);P(c,[x+58,g-112,x+44,g-82,x+50,g-80,x+62,g-104],s);},
+// Monument de la Renaissance africaine (Dakar) : sur la colline des Mamelles, un homme en bronze porte son enfant
+// qui montre l'océan, une femme derrière lui, voile au vent ; grand escalier, socle de pierre.
+statue(c,x,g){const hl=fd('#8f9a52'),hd=fd('#6c7840'),st=fd('#c8bca0'),sd=fd('#9c907a'),b=fd('#6a4422'),bl=fd('#b07a3c'),bd=fd('#3e2614');
+  P(c,[x-30,g,x+20,g-46,x+150,g-50,x+210,g],hl);P(c,[x+150,g-50,x+210,g,x+170,g],hd);P(c,[x-30,g,x+20,g-46,x+30,g-40,x+10,g],hd);
+  for(let k=0;k<8;k++){R(c,x+58+k*2,g-6-k*6,44-k*4,4,k%2?sd:st);} R(c,x+70,g-62,30,12,st);R(c,x+70,g-52,30,2,sd);const y0=g-62;
+  // la femme (derrière, à gauche), voile qui flotte
+  P(c,[x+74,y0,x+80,y0-44,x+90,y0-44,x+92,y0],bd);P(c,[x+80,y0-44,x+78,y0-74,x+90,y0-76,x+92,y0-44],b);C(c,x+84,y0-82,5,b);
+  P(c,[x+80,y0-70,x+52,y0-60,x+40,y0-44,x+58,y0-52,x+80,y0-58],bl);P(c,[x+82,y0-66,x+64,y0-52,x+70,y0-50,x+84,y0-60],b);
+  // l'homme : jambes, torse puissant, tête
+  P(c,[x+88,y0,x+92,y0-40,x+100,y0-40,x+98,y0],bd);P(c,[x+98,y0,x+100,y0-40,x+108,y0-40,x+110,y0],b);
+  P(c,[x+90,y0-40,x+86,y0-74,x+112,y0-80,x+110,y0-40],b);P(c,[x+104,y0-78,x+112,y0-80,x+110,y0-42,x+106,y0-44],bl);C(c,x+100,y0-86,6,b);C(c,x+102,y0-88,2.5,bl);
+  P(c,[x+88,y0-72,x+82,y0-50,x+86,y0-48,x+92,y0-66],bd);
+  // bras levé qui porte l'enfant ; l'enfant tend le bras vers l'océan
+  P(c,[x+106,y0-78,x+122,y0-108,x+128,y0-104,x+112,y0-72],b);P(c,[x+120,y0-108,x+126,y0-128,x+134,y0-126,x+130,y0-104],b);C(c,x+132,y0-133,4.5,b);
+  P(c,[x+130,y0-122,x+152,y0-142,x+155,y0-138,x+133,y0-117],bl);P(c,[x+126,y0-106,x+120,y0-96,x+124,y0-94,x+130,y0-104],bd);
+  if(c===ctx||true){c.fillStyle='rgba(255,236,170,.35)';c.fillRect(x+106,y0-76,2,30);c.fillRect(x+124,y0-124,2,14);}},
 arch22(c,x,g){const s=fd('#f0eadc'),d=fd('#c9b48c');R(c,x,g-80,22,80,s);R(c,x+88,g-80,22,80,s);R(c,x-6,g-100,122,22,s);P(c,[x+40,g-100,x+70,g-100,x+70,g-118,x+40,g-118],d);R(c,x+48,g-126,14,8,s);for(let i=0;i<6;i++)R(c,x+2+i*18,g-94,8,10,fd('#7aa3c6'));},
 pirogue(c,x,g){R(c,x-10,g-14,170,14,fd('#3d8fbf',.2));for(let i=0;i<3;i++){const xx=x+i*55;P(c,[xx,g-16,xx+44,g-16,xx+38,g-8,xx+6,g-8],fd(['#e63946','#ffb703','#2a9d8f'][i]));R(c,xx+4,g-17,36,2,fd(['#ffb703','#2a9d8f','#e63946'][i]));}},
 fort(c,x,g){const s=fd('#f2efe6'),d=fd('#c9c2b0');R(c,x,g-50,140,50,s);for(let i=0;i<14;i++)R(c,x+i*10,g-56,6,6,s);R(c,x+100,g-80,30,80,s);for(let i=0;i<3;i++)R(c,x+100+i*11,g-86,6,6,s);R(c,x+20,g-26,18,26,fd('#5a4a3a'));windows(c,x+50,g-42,40,20,d,10,10);R(c,x+113,g-110,2,26,fd('#555'));P(c,[x+115,g-110,x+130,g-105,x+115,g-100],fd('#c0392b'));},

@@ -4,7 +4,7 @@ const HAIRS=[['court','Court'],['afro','Afro'],['tresses','Tresses'],['locks','L
  ['degrade','Dégradé'],['waves','Waves'],['vanilles','Vanilles'],['puffs','Afro puffs'],['bantu','Bantu knots'],['nattes','Nattes'],['boxbraids','Box braids'],['long','Longs'],['queue','Queue de cheval'],['carre','Carré']];
 const HAIRCOL=['#1b120c','#4a2e1a','#8a5a2b','#d9a441','#c0392b','#ececec','#6a4cff','#7a1f3d','#f0d080','#e05090','#2e86de','#9a9a9a'];
 const EYES=[['normal','Normal'],['joie','Joyeux'],['lunettes','Lunettes'],['soleil','Lunettes de soleil']];
-const TEES=['#ff6b35','#2ec4b6','#e71d36','#7b2cbf','#ffbe0b','#3a86ff','#06d6a0','#f15bb5'];
+const TEES=['#ff6b35','#2ec4b6','#e71d36','#7b2cbf','#ffbe0b','#3a86ff','#06d6a0','#f15bb5','#1b1b1b','#f2f2f2','#7a7f88','#8c5a2b'];
 const DEFAULT_LOOK={skin:3,hair:1,hairCol:0,eyes:0,beard:0,tee:0,name:'Kofi',sex:0,top:0,pants:0,shoes:0,acc:0};
 const SEXES=[[0,'Homme'],[1,'Femme']];
 const BEARDS=[[0,'Sans'],[1,'Barbe'],[2,'Moustache'],[3,'Bouc'],[4,'Barbe courte']];

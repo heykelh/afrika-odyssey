@@ -83,7 +83,7 @@ function giveBossBonus(d,x,y){
   else if(k==='kank'){G.pw.shield=1;G.lives=Math.min(9,G.lives+2);}
   else if(k==='bida'){G.cauriRain=150;G.pw.x2=30;G.lives=Math.min(9,G.lives+2);}
   SAVE.boss=SAVE.boss||{};const key=Object.keys(BOSSES).find(b=>BOSSES[b]===d);SAVE.boss[key]=(SAVE.boss[key]||0)+1;persist();
-  const pts=d.hard?25000:5000;G.score+=pts*(G.pw.x2>0?2:1);G.bossWins=(G.bossWins||0)+1;
+  G.cheerT=2;const pts=d.hard?25000:5000;G.score+=pts*(G.pw.x2>0?2:1);G.bossWins=(G.bossWins||0)+1;
   G.evBan={t:0,txt:d.win||('BOSS VAINCU ! '+d.bn)};floatText(x,y-40,d.bd,'#58f898');floatText(x,y-56,'+'+pts,'#f8b800');
   sfx('fanfare');setTimeout(()=>sfx('power'),900);auMood(G.pw.fever>0?'sped':'normal');
 }
@@ -162,8 +162,8 @@ function drawBossNative(b,x,y,t){
 }
 function drawBossBar(b){
   const d=b.d,nm=asc(tr(d.n)),w=Math.max(nm.length*8+16+(b.max||3)*8,120),x=Math.round(NW/2-w/2);
-  R(TC,x,30,w,13,'rgba(0,0,0,.7)');txt(nm,x+4,33,'#fcfcfc','left',8,false);
-  const n=b.max||3;for(let i=0;i<n;i++)R(TC,x+w-6-(n-i)*8,33,6,7,i<b.hp?'#e40058':'#383838');
+  R(TC,x,37,w,13,'rgba(0,0,0,.7)');txt(nm,x+4,40,'#fcfcfc','left',8,false);
+  const n=b.max||3;for(let i=0;i<n;i++)R(TC,x+w-6-(n-i)*8,40,6,7,i<b.hp?'#e40058':'#383838');
 }
 function drawBossFx(b){
   for(const q of b.proj){const ic=pixIcon(q.e,10);ctx.drawImage(ic,Math.round((q.x-G.dist)*RS-5),Math.round(q.y*RS-5));}
