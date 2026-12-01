@@ -55,10 +55,13 @@ const SCN={
  highland:{land:'highland',far:['greenhills'],gr:'#5d8a3a'},lake:{land:'coast',far:['hills','water'],gr:'#8a9a4a'},falls:{land:'forest',far:['jungle'],gr:'#5a4a32'},
  wetland:{land:'wetland',far:['plains','water'],gr:'#6a8a3a'}
 };
+// pays d'autrefois : jamais de gratte-ciel au loin (ni de minarets avant l'islam) -> silhouettes de maisons en terre et temples
+const NO_ISLAM_YET=new Set(['kmt','ksh','crt','aks','sba','gzb','kgo','dah','edo','ash','zul','msi','pjn']);
+function farOf(co,far){if(co.r!=='B'||co.c==='sol')return far;return far.map(k=>k==='skyline'||(k==='medina'&&NO_ISLAM_YET.has(co.c))?'ancient':k);}
 function sceneOf(co,i){
  const ch=co.ch[Math.max(0,Math.min(co.ch.length-1,i))],d=SCN[ch.t]||SCN.savanna;
  let sky=co.sky;const daySky=(ch.t==='forest'||ch.t==='falls')?[co.sky[0],mix(co.sky[1],'#cfe8c0',.5)]:co.sky;if(ch.n)sky=['#000000','#0c1030'];else if(ch.s)sky=['#e8603c','#fcd27a'];else if(ch.t==='forest'||ch.t==='falls')sky=[co.sky[0],mix(co.sky[1],'#cfe8c0',.5)];
- return {...ch,co,sky,daySky:ch.n?daySky:null,gr:d.gr||co.gr,land:d.land,far:(ch.sty&&STYLES[ch.sty]&&STYLES[ch.sty].far)||d.far,mon:ch.mon,em:co.em,c:co.c};
+ return {...ch,co,sky,daySky:ch.n?daySky:null,gr:d.gr||co.gr,land:d.land,far:farOf(co,(ch.sty&&STYLES[ch.sty]&&STYLES[ch.sty].far)||d.far),mon:ch.mon,em:co.em,c:co.c};
 }
 function drawStars(c,t){
   // voie lactée en diagonale, puis étoiles de tailles différentes qui scintillent (comme les nuits NES)
@@ -75,6 +78,10 @@ function drawFarScene(c,sc,cam,t){
   if(k==='sea'){R(c,0,150,W,GY-150,mix(sc.sky[1],'#1a7fc0',.6));c.fillStyle='rgba(255,255,255,.4)';for(let i=0;i<16;i++){const x=((i*53-off*2)%520+520)%520-20;c.fillRect(x,158+(i%5)*13,16,1.2);}for(let i=0;i<2;i++){const bx=((i*260-off*1.5+t*6)%560+560)%560-40;P(c,[bx,170,bx+22,170,bx+18,174,bx+4,174],'#5a3e2a');P(c,[bx+11,152,bx+11,169,bx+22,168],'#f4ecd8');}}
   else if(k==='isles'){for(let i=0;i<3;i++){const x=((i*220-off*1.2)%660+660)%660-110;c.fillStyle=mix(far,'#2e6b3a',.4);c.beginPath();c.moveTo(x,166);c.quadraticCurveTo(x+50,100+i*12,x+110,166);c.fill();}}
   else if(k==='water'){R(c,0,196,W,GY-196,mix(sc.sky[1],'#2a7fb0',.55));c.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<12;i++){const x=((i*47-off2*3)%520+520)%520-20;c.fillRect(x,201+(i%3)*8,14,1);}const bx=((300-cam*.3+t*8)%600+600)%600-60;P(c,[bx,206,bx+30,206,bx+26,211,bx+4,211],'#5a3e2a');R(c,bx+14,192,1.4,14,'#4a3a2a');P(c,[bx+15,192,bx+28,204,bx+15,204],'#f4ecd8');}
+  else if(k==='ancient'){const sp=34,i0=Math.floor(off/sp)-1,wall=mix(far,'#c08850',.25),dk=shade(wall,-.25);
+   for(let i=i0;i<i0+18;i++){const x=i*sp-off,hv=hsh(i*7+3),h=10+hv*16,top=GY-46-h;
+    if(hv>.86){for(let s=0;s<4;s++)R(c,x-2+s*4,top-10+s*7,sp-s*8+4,8,s%2?wall:dk);continue;}
+    R(c,x,top,sp-6,h+46,wall);R(c,x,top,sp-6,2,mix(wall,'#fff0d0',.3));R(c,x+4,top+5,3,3,dk);if(hv>.4)R(c,x+sp-14,top+5,3,3,dk);if(hv<.25){R(c,x+6,top-6,10,6,wall);R(c,x+6,top-6,10,1,mix(wall,'#fff0d0',.3));}}continue;}
   else{
    const base={skyline:150,medina:160,plains:168,hills:160,dunes:150,jungle:140,peaks:140,greenhills:150}[k]||150;
    if(k==='skyline'||k==='medina'){const sp=k==='skyline'?26:30;const i0=Math.floor(off/sp)-1;for(let i=i0;i<i0+22;i++){const x=i*sp-off,h=(k==='skyline'?30:16)+hsh(i)*(k==='skyline'?60:26);R(c,x,base-h+30,sp-4,h+GY,mix(far,'#9aa0aa',k==='skyline'?.3:0));if(k==='medina'&&hsh(i+4)<.15){R(c,x+8,base-h-10,6,40,far);dome(c,x+11,base-h-10,3,far);}if(k==='skyline'){c.fillStyle=mix(far,'#fff6c0',.4);for(let w=0;w<4;w++)c.fillRect(x+4,base-h+34+w*8,sp-12,2);}}continue;}

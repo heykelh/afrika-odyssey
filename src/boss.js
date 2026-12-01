@@ -151,8 +151,8 @@ function drawBossNative(b,x,y,t){
 }
 function drawBossBar(b){
   const d=b.d,nm=asc(tr(d.n)),w=Math.max(nm.length*8+40,120),x=Math.round(NW/2-w/2);
-  R(ctx,x,30,w,13,'rgba(0,0,0,.7)');txt(nm,x+4,33,'#fcfcfc','left',8,false);
-  for(let i=0;i<3;i++)R(ctx,x+w-30+i*9,33,7,7,i<b.hp?'#e40058':'#383838');
+  R(TC,x,30,w,13,'rgba(0,0,0,.7)');txt(nm,x+4,33,'#fcfcfc','left',8,false);
+  for(let i=0;i<3;i++)R(TC,x+w-30+i*9,33,7,7,i<b.hp?'#e40058':'#383838');
 }
 function drawBossFx(b){
   for(const q of b.proj){const ic=pixIcon(q.e,10);ctx.drawImage(ic,Math.round((q.x-G.dist)*RS-5),Math.round(q.y*RS-5));}
@@ -218,7 +218,9 @@ function drawNight(sc,cam,t,lights){
   // façon Super Mario Bros 3-1 : seul le ciel est noir, le décor garde ses couleurs ; on ajoute juste les lumières du pays
   ctx.save();ctx.setTransform(RS,0,0,RS,0,0);ctx.globalCompositeOperation='lighter';
   const T=sc.t,cols=flagCols(sc.c||G.co.c);
-  if(T==='city'||T==='souk'||T==='medina'){const k=T==='city'?'skyline':'medina',sp=k==='skyline'?26:30,off=cam*.08,base=k==='skyline'?150:160,i0=Math.floor(off/sp)-1;
+  const FAR=sc.far||[];
+  if(FAR.includes('ancient')){const sp=34,off=cam*.08,i0=Math.floor(off/sp)-1;for(let i=i0;i<i0+18;i++){const x=i*sp-off,hv=hsh(i*7+3);if(hv>.86||hsh(i*13+1)>.55)continue;const h=10+hv*16,top=GY-46-h,fl=.8+Math.sin(t*9+i)*.2;glow(x+5.5,top+6.5,7,'rgba(255,150,50,A)',.35*fl);ctx.fillStyle='rgba(255,190,90,.9)';ctx.fillRect(x+4,top+5,3,3);}}
+  else if(FAR.includes('skyline')||FAR.includes('medina')){const k=FAR.includes('skyline')?'skyline':'medina',sp=k==='skyline'?26:30,off=cam*.08,base=k==='skyline'?150:160,i0=Math.floor(off/sp)-1;
     for(let i=i0;i<i0+22;i++){const x=i*sp-off,h=(k==='skyline'?30:16)+hsh(i)*(k==='skyline'?60:26),top=base-h+30;for(let r=0;r<h/7;r++)for(let q=0;q<3;q++){if(hsh(i*31+r*7+q)>=.42)continue;ctx.fillStyle='rgba(255,214,120,.55)';ctx.fillRect(x+3+q*7,top+4+r*7,3,3);}}}
   if(['village','savanna','highland','wetland','desert','oasis'].includes(T)){const sp=300,off=cam*.6,i0=Math.floor(off/sp)-1;for(let i=i0;i<i0+3;i++){const x=i*sp-off+120+hsh(i)*90;if(x<-60||x>W+60)continue;const fl=.7+Math.sin(t*13+i)*.15+Math.sin(t*7.3)*.1;
     glow(x,GY-10,40,'rgba(255,140,40,A)',.22*fl);ctx.fillStyle='rgba(255,170,60,.95)';ctx.fillRect(x-3,GY-12-fl*5,6,10);ctx.fillStyle='rgba(255,240,170,.9)';ctx.fillRect(x-1,GY-9-fl*3,2,5);

@@ -37,3 +37,6 @@ Ensuite, à chaque push : Vercel construit le déploiement, mais ne le met sur `
 - Sahara : monument « caravane » inexistant — corrigé.
 - Nouveau cauri jamais affiché (une ancienne fonction du même nom l'écrasait) — corrigé, et test anti-doublon ajouté.
 - Particules sans limite, sons créés quand le son est en pause (iPhone) — corrigés.
+
+## Galerie et HUD (v20)
+- `tests/game/gallery.spec.mjs` : bouton ▶ JOUER, HUD sur son calque `#hudcv` (jamais tramé), nouveau cauri, royaumes d'autrefois sans gratte-ciel ni motos, et **chaque lieu de chaque pays en jour / coucher / nuit** affiché via la galerie (≈ 1 900 scènes, 5 tests).

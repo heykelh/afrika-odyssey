@@ -109,5 +109,5 @@ test('écrans : passeport, stats, personnage, tuto, aide s’ouvrent sans erreur
 test('anglais : interface traduite', async ({ browser }, ti) => {
   const p2 = await boot(browser, ti, { lang: 'en' });
   const t = await p2.evaluate(() => document.getElementById('playBtn').textContent);
-  await guard(p2); await p2.context().close(); expect(t).toMatch(/RUNNER/);
+  await guard(p2); await p2.context().close(); expect(t).toMatch(/PLAY/);
 });

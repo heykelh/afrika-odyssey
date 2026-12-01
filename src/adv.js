@@ -293,9 +293,9 @@ function renderAdv(){
   for(const tx of G.texts)txt(tx.txt,Math.round(tx.x*RS),Math.round(tx.y*RS),tx.col,'center');
   if(G.p.sayT>0&&G.p.say&&!G.dlg){const s=asc(G.p.say),w=Math.min(s.length,22)*8+8,bx=Math.round(clamp((p.x-G.dist)*RS+8,2,NW-w-2)),by=Math.round((p.y-58)*RS);R(ctx,bx,by,w,13,'#fcfcfc');txt(s.slice(0,22),bx+4,by+3,'#000','left',8,false);}
   drawWeather(G.partyT>0?'confetti':G.wx,t);
-  drawTopHUD();drawPop();drawEvBan();if(G.boss&&(G.boss.st==='act'||G.boss.st==='intro'))drawBossBar(G.boss);
   if(G.dlg){const d=G.dlg,lines=wrap(d.ch.txt,36).slice(0,3),h=16+lines.length*9,y=NH-h-4;R(ctx,6,y,NW-12,h,'#000');R(ctx,6,y,NW-12,1,'#fcfcfc');R(ctx,6,y+h-1,NW-12,1,'#fcfcfc');
     txt(asc('HABITANT · '+d.ch.p.toUpperCase()).slice(0,36),12,y+4,'#f8b800','left',8,false);const shown=Math.floor(d.t*45);let acc=0;lines.forEach((l,i)=>{const n=clamp(shown-acc,0,l.length);acc+=l.length;txt(l.slice(0,n),12,y+14+i*9,'#fcfcfc','left',8,false);});}
   drawWarp();
   quantize();
+  hudBegin();drawTopHUD();drawPop();drawEvBan();if(G.boss&&(G.boss.st==='act'||G.boss.st==='intro'))drawBossBar(G.boss);hudEnd();
 }

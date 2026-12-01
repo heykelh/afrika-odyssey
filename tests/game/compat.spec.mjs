@@ -8,7 +8,7 @@ test.beforeAll(async ({ browser }, ti) => { page = await boot(browser, ti, { see
 test.afterAll(async () => { await page.context().close(); });
 test.afterEach(async () => { await guard(page); });
 
-test('écran titre lisible, bouton RUNNER visible et cliquable @compat', async () => {
+test('écran titre lisible, bouton JOUER visible et cliquable @compat', async () => {
   await expect(page.locator('#playBtn')).toBeVisible();
   const box = await page.locator('#playBtn').boundingBox(); expect(box.width).toBeGreaterThan(80);
   const vw = page.viewportSize(); expect(box.x + box.width).toBeLessThanOrEqual(vw.width + 1);
