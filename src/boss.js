@@ -65,7 +65,7 @@ const BOSSES={
  warel:{n:"L'ÉLÉPHANT DE GUERRE",src:'elephant',s:2,seq:[['charge'],['quake'],['tired'],['charge'],['throw',3,'🌰'],['tired']],sp:170,bon:'shield',bn:"BOUCLIER D'HANNIBAL",bd:'BOUCLIER + 2 VIES',snd:'trumpet'},
  buffalo:{n:'LE GRAND BUFFLE',src:'buffalo',s:2.2,seq:[['charge'],['charge'],['tired'],['hop',2],['tired']],sp:225,bon:'speed',bn:'COURSE DU BUFFLE',bd:'SUPER VITESSE 15 S',snd:'grunt'},
  kank:{n:'LE KANKOURANG',src:'kank',s:2.2,trial:1,nocrown:1,seq:[['hop',3],['throw',4,'🍂'],['tired'],['charge'],['tired']],sp:200,bon:'kank',bn:'PROTECTION DU KANKOURANG',bd:'BOUCLIER + 2 VIES',snd:'gong',win:'LE KANKOURANG TE RECONNAÎT !'},
- bida:{n:'BIDA, LE SERPENT DU WAGADOU',src:'bida',s:2.6,hp:7,hard:1,dur:60,seq:[['throw',5,'🟢'],['charge'],['throw',4,'🟢'],['hop',2],['charge'],['tired']],sp:260,bon:'bida',bn:'L’OR DU WAGADOU',bd:'PLUIE D’OR + SCORE x2 + 2 VIES',snd:'snap',win:'SIYA EST SAUVÉE ! BIDA RETOURNE DANS SON PUITS'},
+ bida:{n:'BIDA, LE SERPENT DU WAGADOU',src:'bida',s:1.9,hp:7,hard:1,dur:60,seq:[['throw',5,'🟢'],['charge'],['throw',4,'🟢'],['hop',2],['charge'],['tired']],sp:260,bon:'bida',bn:'L’OR DU WAGADOU',bd:'PLUIE D’OR + SCORE x2 + 2 VIES',snd:'snap',win:'SIYA EST SAUVÉE ! BIDA RETOURNE DANS SON PUITS'},
  taxi:{n:'LE TAXI FOU',src:'taxi',s:1.6,seq:[['charge'],['charge'],['tired'],['throw',3,'⭐'],['tired']],sp:240,bon:'taxi',bn:"KLAXON D'OR",bd:'SCORE x2 + AIMANT 20 S',snd:'honk'},
 };
 const BOSS_BY={desert:['camel','scorpion'],oasis:['camel','scorpion'],savanna:['lion','ostrich'],forest:['gorilla'],falls:['gorilla','croc'],river:['croc','hippo'],lake:['hippo','croc'],wetland:['croc','hippo'],

@@ -63,7 +63,7 @@ function heroSprite(look, o, frame) {
   // lui : jamais de jupe ; ses tenues longues s'arrêtent au-dessus des chevilles et laissent voir le pantalon
   const longSkirt = fem && (['robe', 'dress', 'kaftan', 'wrapdress'].includes(T) || (T === 'base' && topK === 'robe'));
   const AIR = ['jump', 'fall', 'tuck', 'hurt'].includes(frame);
-  const skirtEnd = AIR ? 29 : T === 'dress' || (T === 'base' && topK === 'robe') ? 30 : 32; // en l'air, la robe remonte et on voit les jambes
+  const skirtEnd = frame === 'tuck' ? 25 : AIR ? 29 : T === 'dress' || (T === 'base' && topK === 'robe') ? 30 : 32; // en l'air, la robe remonte et on voit les jambes
 
   // ---- silhouette du buste (x début, x fin) par ligne : épaules larges / taille et hanches
   const torso = {};
@@ -93,7 +93,11 @@ function heroSprite(look, o, frame) {
   const sleeveC = T === 'base' ? (topK === 'debardeur' || topK === 'crop' || topK === 'robe' ? null : tee) : (T === 'wrap' || T === 'wrapdress' || T === 'dress') ? null : T === 'hero' ? col[0] : col[0];
   L('armB'); { const ax = (fem ? 6 : 5) - (SW >> 1); if (RAISEB) { const sc = sleeveC || skin; for (const [x, y] of [[ax, 17], [ax, 16], [ax - 1, 15], [ax - 1, 14], [ax - 2, 13]]) P(x, y, 2, 1, y > 15 ? sc : skin, 1); P(ax - 3, 11, 2, 2, skin, 1); } else { if (sleeveC) P(ax, 18, 2, 4, sleeveC, 1); else P(ax, 18, 2, 4, skin, 1); P(ax, 22, 2, 2, skin, 1); P(ax, 24, 2, 1, skin, 1); } }
   // jambes
-  const leg = (l, back) => { const [hx, fx, lift] = l; L(back ? 'legB' : 'legF');
+  // salto : genoux ramenés contre la poitrine (cuisses à l'horizontale, tibias repliés)
+  const tuckLeg = back => { const o = back ? -1 : 0, lc = longSkirt ? skin : pantsC; L(back ? 'legB' : 'legF');
+    P(11 + o, 22, 6, 3, longSkirt ? col[0] : pantsC, back ? 1 : 2); P(16 + o, 25, 3, 4, lc, back ? 1 : 2);
+    L(back ? 'shoeB' : 'shoeF'); P(15 + o, 29, 4, 2, shoeC, back ? 1 : 2); P(14 + o, 30, 1, 1, shoeC, 0); };
+  const leg = (l, back) => { if (frame === 'tuck') return tuckLeg(back); const [hx, fx, lift] = l; L(back ? 'legB' : 'legF');
     if (!longSkirt) for (let y = 26; y <= 32 - lift; y++) { const u = (y - 26) / Math.max(1, 6 - lift), x = Math.round(hx + (fx - hx) * u); P(x, y, 3, 1, fem && T === 'base' && topK !== 'robe' ? pantsC : pantsC, back ? 1 : 2); }
     else if (skirtEnd < 32) for (let y = skirtEnd + 1; y <= 32 - lift; y++) { const u = (y - 26) / Math.max(1, 6 - lift), x = Math.round(hx + (fx - hx) * u); P(x + 1, y, 2, 1, skin, back ? 1 : 2); }
     L(back ? 'shoeB' : 'shoeF'); const sy = 33 - lift; P(fx, sy, 4, 2, shoeC, back ? 1 : 2); P(fx, sy + 2, 5, 1, shoeC, 0); T1(fx + 1, sy, back ? 2 : 3); T1(fx + 2, sy, back ? 2 : 3);
@@ -230,12 +234,15 @@ function heroSprite(look, o, frame) {
   L('armF');
   let hx = 15, hy = 24;
   if (T === 'cape') { P(16, 22, 2, 2, skin); hx = 16; hy = 22; }
+  else if (frame === 'tuck') { const sc = sleeveC || skin; P(16, 18, 2, 3, sc, 2); P(17, 21, 2, 2, sc, 2); L('handF'); P(18, 23, 2, 2, skin, 2); hx = 18; hy = 23; }
   else if (RAISE) { const sc = sleeveC || skin; for (const [x, y] of [[16, 17], [16, 16], [17, 15], [17, 14], [18, 13]]) P(x, y, 2, 1, y > 15 ? sc : skin, 2); L('handF'); P(19, 11, 2, 2, skin, 2); T1(20, 11, 3); hx = 19; hy = 11; }
   else { const ax = 16 + (SW >> 1); if (sleeveC) { P(ax, 18, 2, 4, sleeveC, 2); T1(ax + 1, 18, 3); } else P(ax, 18, 2, 4, skin, 2); P(ax, 22, 2, 2, skin, 2); L('handF'); P(ax, 24, 2, 1, skin, 2); T1(ax + 1, 24, 3); hx = ax; hy = 24; }
   if (o.acc === 'staff') { L('staff'); P(Math.min(21, hx + 2), Math.max(1, hy - 14), 1, 24, '#8c5028'); }
   if (o.acc === 'cane') { L('cane'); P(hx + 1, hy + 1, 1, 8, '#202020'); P(hx, hy + 1, 2, 1, '#f8c020'); }
   if (o.acc === 'shield') { L('shield'); P(17, 15, 4, 11, '#f4f0e4'); P(17, 15, 2, 11, '#202020'); P(18, 14, 2, 13, '#f4f0e4'); P(18, 14, 1, 13, '#202020'); P(19, 13, 1, 15, '#8c5028'); }
 
+  // salto : la tête rentre vers les genoux (on décale tout le haut de la tête vers l'avant et vers le bas)
+  if (frame === 'tuck') { const cut = 15 + HOY; for (let y = cut; y >= 0; y--) for (let x = HXW - 2; x >= 0; x--) { const g = G[y * HXW + x]; if (!g) continue; const ny = y + 3, nx = x + 1; if (ny < HXH) G[ny * HXW + nx] = g; G[y * HXW + x] = null; } }
   // ===== 9. volumes automatiques des vêtements et membres (côté dos sombre, côté face éclairé)
   const AUTO = new Set(['body', 'pants', 'armF', 'armB', 'legF', 'skirt', 'cape', 'hood']);
   for (let y = 0; y < HXH; y++) {

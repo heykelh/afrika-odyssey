@@ -250,7 +250,7 @@ function update(dt){if(G.warp){updWarp(dt);G.t+=dt;return;}if(G.mode!=='demo')mo
   if(G.ents.length>50||Math.random()<.05){G.ents=G.ents.filter(e=>!e.dead);G.plats=G.plats.filter(pl=>pl.x+pl.w>G.dist-40);G.pits=G.pits.filter(pt=>pt.x+pt.w>G.dist-40);if(G.plan.length>4&&G.pi>2){const k=G.pi-2;G.plan.splice(0,k);G.pi-=k;}}
   while(G.next<G.dist+W+120)spawnChunk();
   if(G.parts.length>1200)G.parts.splice(0,G.parts.length-1200);for(const q of G.parts){q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.g)q.vy+=500*dt;}G.parts=G.parts.filter(q=>q.life>0&&q.y<HH+10);
-  for(const tx of G.texts){tx.t-=dt;tx.y-=22*dt;}G.texts=G.texts.filter(tx=>tx.t>0);
+  for(const tx of G.texts){tx.t-=dt;tx.y-=(G.evBan||G.card?6:22)*dt;}G.texts=G.texts.filter(tx=>tx.t>0);
   if(G.shake>0)G.shake-=dt;
 }
 function addScore(n,x,y,label){const m=G.mult*(G.pw.x2>0?2:1);G.score+=n*m;if(label)floatText(x,y,label+' '+n*m);}
@@ -274,11 +274,19 @@ function getPow(k,x,y){sfx('power');floatText(x,y-12,POW[k][1],'#58f898');if(MET
 function hurt(){
   const p=G.p;if(G.mode==='demo'||p.inv>0||G.pw.fever>0||G.ride||G.ended||G.ready>0)return;
   if(G.pw.shield){G.pw.shield=0;p.inv=1;floatText(PX,p.y-40,'BOUCLIER','#58f898');sfx('power');return;}
-  G.lives--;G.hit++;G.streak=0;G.combo=0;G.mult=1;p.inv=1.7;G.shake=.35;sfx('hit');auMood('slowed',2600);say(pick(HURT));if(G.combo>=10)floatText(PX+10,G.p.y-60,'SÉRIE PERDUE','#d8b8f8');
+  const lost=G.combo>=10;G.lives--;G.hit++;G.streak=0;G.combo=0;G.mult=1;p.inv=1.7;G.shake=.35;sfx('hit');auMood('slowed',2600);say(pick(HURT));floatText(PX,G.p.y-44,G.lives>0?'-1 VIE · RESTE '+G.lives:'PLUS DE VIE','#fc6080');if(lost)floatText(PX+10,G.p.y-60,'SÉRIE PERDUE','#d8b8f8');
   if(G.lives<=0)endRun();
 }
 function say(txt){G.p.say=tr(txt);G.p.sayT=2;}
-function floatText(x,y,txt,col='#fcfcfc'){G.texts.push({x,y,txt:asc(tr(txt)),col,t:1.1});}
+// textes flottants : jamais les uns sur les autres (on empile vers le haut), jamais sur la bulle du héros, 5 au maximum
+function floatText(x,y,txt,col='#fcfcfc'){const s=asc(tr(txt)),half=s.length*4/RS+4;
+  if(G.p&&Math.abs(x-PX)<50)y=Math.min(y,G.p.y-(G.p.sayT>0?82:66)); // au-dessus de la tête (et de la bulle)
+  for(let k=0;k<8;k++){const hit=G.texts.find(t=>Math.abs(t.y-y)<17&&Math.abs(t.x-x)<half+t.txt.length*4/RS+4);if(!hit)break;y=hit.y-18;}
+  // jamais sous le bandeau ni la carte culture : si on dépasse, on empile vers le bas à partir de leur bord
+  const ymin=Math.max(52,((G.card?cardY()+28:G.evBan?banY()+18:0))/RS+6);
+  if(y<ymin){y=ymin;for(let k=0;k<8;k++){const hit=G.texts.find(t=>Math.abs(t.y-y)<17&&Math.abs(t.x-x)<half+t.txt.length*4/RS+4);if(!hit)break;y=hit.y+18;}}
+  if(G.p&&Math.abs(x-PX)<50&&y>G.p.y-62)return; // plus de place au-dessus du héros : on n'empile pas sur lui
+  G.texts.push({x,y,txt:s,col,t:1.1});if(G.texts.length>4)G.texts.shift();}
 function puff(x,y,n){for(let i=0;i<n;i++)G.parts.push({x:x+rnd(-4,4),y,vx:rnd(-40,10),vy:rnd(-30,-5),life:rnd(.25,.5),col:'#fcfcfc',s:rnd(2,3)});}
 function burst(x,y,col,n=16){for(let i=0;i<n;i++){const a=Math.random()*7,s=rnd(40,150);G.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(.4,.8),col,s:rnd(2,3)});}}
 function flushTime(){if(G&&G.mode!=='demo'&&G.timeAcc>0){stOf(G.co.c).t+=G.timeAcc;G.timeAcc=0;}}
@@ -338,10 +346,10 @@ function render(){
     const hx=Math.round(PX*RS),hy=Math.round(p.y*RS);
     if(stt==='slide'){ctx.save();ctx.translate(hx,hy+1);ctx.rotate(-Math.PI/2);ctx.drawImage(sp,-2,-13);ctx.restore();if(Math.floor(G.t*20)%2)G.parts.push({x:PX-10,y:p.y-2,vx:-60,vy:-rnd(10,40),life:.3,col:'#e0c8a0',s:2});}
     else{const g=G.pw.giant>0?1.5:1;let sx=g,sy=g,rot=0;
-      if(fr==='tuck'){rot=(sDJ/.42)*Math.PI*2;}
+      if(fr==='tuck'){rot=(sDJ/.42)*Math.PI*2;sx*=.92;sy*=.92;}
       else if(sL<.13&&p.ground){const k=1-sL/.13;sx*=1+.16*k;sy*=1-.16*k;}
       else if(!p.ground&&sJ<.14){const k=1-sJ/.14;sx*=1-.1*k;sy*=1+.12*k;}
-      ctx.save();ctx.translate(hx,hy);if(rot){ctx.translate(0,-19*g);ctx.rotate(rot);ctx.translate(0,19*g);}ctx.scale(sx,sy);ctx.drawImage(sp,-13,-39);ctx.restore();}
+      ctx.save();ctx.translate(hx,hy);if(rot){ctx.translate(0,-22*g);ctx.rotate(rot);ctx.translate(0,22*g);}ctx.scale(sx,sy);ctx.drawImage(sp,-13,-39);ctx.restore();}
     if(G.pw.shield){ctx.strokeStyle='#58f898';ctx.lineWidth=1;ctx.beginPath();ctx.arc(Math.round(PX*RS),Math.round((p.y-16)*RS),15,0,7);ctx.stroke();}
   }
   };
@@ -359,13 +367,12 @@ function render(){
   for(const e of G.ents){if(e.dead||e.type!=='obst'||(e.vx||0)>-50)continue;const x=(e.x-G.dist)*RS;if(x>NW&&x<NW+170&&Math.floor(G.t*8)%2)txt('!',NW-10,Math.round((GY-14)*RS),'#e40058','center');}
   if(G.p.sayT>0&&G.p.say&&!(G.p.inv>0&&G.mode!=='demo')&&!G.pop){const s=asc(G.p.say),w=Math.min(s.length,22)*8+8,bx=Math.round(clamp(PX*RS+8,2,NW-w-2)),by=Math.round((G.p.y-58)*RS);R(ctx,bx,by,w,13,'#fcfcfc');R(ctx,bx+4,by+13,4,3,'#fcfcfc');txt(s.slice(0,22),bx+4,by+3,'#000','left',8,false);}
   {const nx=G.plan[G.pi+1];if(nx&&!nx.stay){const x=(nx.start-G.dist)*RS;if(x>-60&&x<NW+60){portalLabel(x,(GY-104)*RS,nx.co,t);if(G.mode!=='demo'&&x>PX*RS-4&&Math.floor(t*4)%2)txt(p0dbl()?'DOUBLE SAUT = ON RESTE ICI':'SAUTE DEDANS POUR Y ALLER !',Math.round(x),Math.round((GY-104)*RS)-12,'#58f898','center');}}}
-  for(const tx of G.texts)txt(tx.txt,Math.round(tx.x*RS),Math.round(tx.y*RS),tx.col,'center');
   drawWarp();
   quantize();
   ctx.setTransform(1,0,0,1,0,0);heroDraw();
   // HUD redessiné ~30 fois/s (largement assez pour du texte) : économise du temps CPU sur les petits téléphones
   const hn=performance.now();if(hudKey!==G.mode+G.ended||hn-hudT>=30){hudKey=G.mode+G.ended;hudT=hn;
-    hudBegin();if(G.mode!=='demo'){drawTopHUD();drawPop();drawEvBan();drawCard();if(G.ready>0)txt(G.ready>1.1?'PRET ?':'PARTEZ !',NW/2,84,'#f8b800','center',16);}hudEnd();}
+    hudBegin();if(G.mode!=='demo'){for(const tx of G.texts)txt(tx.txt,Math.round(tx.x*RS),Math.round(tx.y*RS),tx.col,'center');drawTopHUD();drawPop();drawEvBan();drawCard();if(G.ready>0)txt(G.ready>1.1?'PRET ?':'PARTEZ !',NW/2,84,'#f8b800','center',16);}hudEnd();}
 }
 const HEART=['.XX.XX.','XXXXXXX','XXXXXXX','.XXXXX.','..XXX..','...X...'];
 function pxCauri(x,y){TC.drawImage(cauriCanvas(),x-1,y-1);}
@@ -377,7 +384,7 @@ function drawTopHUD(){
   pxCauri(62,14);const cs=String(G.cauris).padStart(3,'0');txt('x'+cs,76,15);const ix=Math.max(112,84+cs.length*8+6);
   const st=stOf(G.co.c);G.co.items.forEach((it,i)=>{const ic=pixIcon(it[0],10);if(!st.items[i])TC.globalAlpha=.3;TC.drawImage(ic,ix+i*14,14);TC.globalAlpha=1;});
   if(adv){txt('LIEU '+(G.sec+1)+'/8',NW-4,15,'#fcfcfc','right');for(let i=0;i<G.lives;i++)if(i<6){const x=NW-92-i*9;HEART.forEach((r,j)=>[...r].forEach((k,q)=>{if(k==='X')R(TC,x+q,16+j,1,1,'#e40058');}));}}
-  else txt(String(G.cset.size).padStart(2,'0')+'/'+N,NW-4,15,'#fcfcfc','right');
+  else{txt(String(G.cset.size).padStart(2,'0')+'/'+N,NW-4,15,'#fcfcfc','right');for(let i=0;i<Math.min(9,G.lives);i++){const x=NW-56-i*9;HEART.forEach((r,j)=>[...r].forEach((k,q)=>{if(k==='X')R(TC,x+q,16+j,1,1,G.lives===1&&Math.floor(G.t*4)%2?'#fcfcfc':'#e40058');}));}} // vies toujours visibles (aussi en paysage)
   let x=6;for(const k of [...PWK,'shield'])if(G.pw[k]>0){TC.drawImage(pixIcon(POW[k][0],8),x,26);x+=12;}
   // série de cauris sans être touché : le multiplicateur de points (x2 à x5) est ce qui compte pour le joueur
   if(G.combo>=5&&G.mode!=='demo')txt((G.mult>1?'POINTS x'+G.mult+' · ':'')+G.combo+' DE SUITE',x+2,27,G.mult>=5?'#58f898':'#f8b800','left');
