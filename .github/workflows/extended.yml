@@ -13,7 +13,7 @@ permissions:
 jobs:
   appareils:
     name: Tous les appareils + tests longs
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # version fixée : Playwright 1.57 ne gère pas encore Ubuntu 26.04
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -29,7 +29,7 @@ jobs:
 
   lighthouse:
     name: Lighthouse (perf, SEO, bonnes pratiques)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # version fixée : Playwright 1.57 ne gère pas encore Ubuntu 26.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -42,7 +42,7 @@ jobs:
 
   charge:
     name: Charge k6 (site en ligne)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # version fixée : Playwright 1.57 ne gère pas encore Ubuntu 26.04
     steps:
       - uses: actions/checkout@v4
       - uses: grafana/setup-k6-action@v1
@@ -50,7 +50,7 @@ jobs:
 
   securite:
     name: Scan OWASP ZAP (site en ligne)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # version fixée : Playwright 1.57 ne gère pas encore Ubuntu 26.04
     steps:
       - uses: actions/checkout@v4
       - uses: zaproxy/action-baseline@v0.14.0
