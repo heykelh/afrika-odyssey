@@ -47,7 +47,7 @@ const MISSIONS=[
  ['portal','Passe un portail mystère',1,()=>G.portals],['combo40','40 cauris de suite sans être touché',40,()=>G.maxCombo],['herd5','Rebondis sur 5 animaux',5,()=>G.animalBounces]];
 function newMission(){const used=new Set([...G.mis.map(m=>m[0]),...G.misDone]);const pool=MISSIONS.filter(m=>!used.has(m[0]));return pool.length?pick(pool):null;}
 // ---------- événements surprises ----------
-const EVENTS={night:['LA NUIT TOMBE : CAURIS LUMINEUX x2',14],monsoon:['SAISON DES PLUIES !',10],masks:['DANSE DES MASQUES : REBONDIS !',8],market:['JOUR DE MARCHÉ : ATTRAPE LES FRUITS !',8],boss:['',24],boss2:['',24],rain:['PLUIE DE CAURIS !',6],herd:['GRANDE MIGRATION ! REBONDIS !',7],fest:['C’EST LA FÊTE !',7],storm:['HARMATTAN ! CAURIS x2',7],
+const EVENTS={quiz:['LE GRIOT T’INTERROGE !',60],night:['LA NUIT TOMBE : CAURIS LUMINEUX x2',14],monsoon:['SAISON DES PLUIES !',10],masks:['DANSE DES MASQUES : REBONDIS !',8],market:['JOUR DE MARCHÉ : ATTRAPE LES FRUITS !',8],boss:['',24],boss2:['',24],rain:['PLUIE DE CAURIS !',6],herd:['GRANDE MIGRATION ! REBONDIS !',7],fest:['C’EST LA FÊTE !',7],storm:['HARMATTAN ! CAURIS x2',7],
  ride:['',7],moon:['NOIX DE KOLA : SAUT LUNAIRE !',6],giant:['ATTENTION : CHÈVRE GÉANTE !',6],flash:['DÉFI ÉCLAIR : 15 CAURIS EN 8 S',8],portal:['PORTAIL MYSTÈRE : HAUT OU BAS ?',5],culture:['',9]};
 
 function newRun(mode,o={}){
@@ -55,7 +55,7 @@ function newRun(mode,o={}){
     p:{y:GY,vy:0,ground:true,jumps:0,slide:0,inv:0,coyote:0,buffer:0,ph:0,spin:0,say:null,sayT:0},
     ents:[],pits:[],plats:[],parts:[],texts:[],pw:{magnet:0,x2:0,slow:0,fever:0,shield:0},
     next:380,plan:[],pi:-1,phase:'run',prevSc:null,fade:0,wipe:0,pop:null,evBan:null,ev:null,nextEv:7,
-    cset:new Set(),visited:[],firstRide:1,legsN:0,bossAt:0,beat:{},rideOut:null,newFound:[],shake:0,timeAcc:0,ended:false,mis:[],misDone:[],layerT:0,ready:mode==='demo'?0:2.2,flash:null};
+    cset:new Set(),visited:[],firstRide:1,firstQuiz:1,quiz:null,maasai:null,legsN:0,bossAt:0,beat:{},rideOut:null,newFound:[],shake:0,timeAcc:0,ended:false,mis:[],misDone:[],layerT:0,ready:mode==='demo'?0:2.2,flash:null};
   G.daily=!!o.daily;const first=o.first||pickCountry(null);G.plan.push(mkSeg(first,0,mode==='demo'?480:95*rnd(9,12)));extendPlan();switchTo(0,true);
   if(mode!=='demo'){for(let i=0;i<3;i++){const m=newMission();if(m)G.mis.push(m);}}
   AU.layers=mode==='demo'?3:2;auMood('normal');
@@ -107,8 +107,10 @@ function spawnChunk(){
   // souvenir du pays de ce segment
   if(G.mode!=='demo'&&seg.item&&!seg.itemDone&&x>seg.start+40&&x<seg.end-170){seg.itemDone=true;const st=stOf(seg.co.c);let idx=st.items.findIndex(v=>!v);if(idx<0)idx=Math.floor(Math.random()*3);
     G.plats.push({x:x+30,y:GY-54,w:84});addCoins(x+38,4,18,()=>GY-64);G.ents.push({type:'item',idx,cc:seg.co.c,x:x+72,y:GY-84});G.next=x+170;return;}
+  if(G.mode!=='demo'&&TISSU[seg.co.c]&&!seg.fabDone&&x>seg.start+260&&x<seg.end-220){seg.fabDone=true;if(Math.random()<(fabGot(seg.co.c)?.12:.5)){
+    addCoins(x+10,7,12,i=>GY-20-i*13);G.ents.push({type:'fab',cc:seg.co.c,x:x+108,y:GY-118});G.next=x+200;return;}}
   const d=clamp(Math.max(G.t/300,(G.cset.size-1)/10),0,1);let len=110;
-  if(ev==='boss'||ev==='masks'||ev==='market'||ev==='culture'){addCoins(x+10,6,16,i=>GY-12-(i%2)*16);G.next=x+150;return;}
+  if(ev==='quiz'||ev==='boss'||ev==='masks'||ev==='market'||ev==='culture'){addCoins(x+10,6,16,i=>GY-12-(i%2)*16);G.next=x+150;return;}
   if(ev==='fest'){G.ents.push({type:'obst',k:'drum',x:x+40,y:GY,w:mobDims('drum')[0],h:mobDims('drum')[1],n:1,vx:0,big:1});addCoins(x+20,6,14,i=>GY-96-Math.sin(i/5*Math.PI)*12);G.next=x+150;return;}
   if(ev==='flash'||ev==='storm'&&Math.random()<.3){addCoins(x+10,8,14,i=>GY-12-((i%4)<2?0:20));G.next=x+130;return;}
   if(ev==='moon'){addCoins(x+10,7,16,i=>GY-110-Math.sin(i/6*Math.PI)*30);if(Math.random()<.5)addObst(x+60,pick(S.st));G.next=x+150;return;}
@@ -143,11 +145,12 @@ const EV_T={monsoon:t=>!['desert','oasis'].includes(t),storm:t=>['desert','oasis
   market:t=>['city','souk','medina','village','beach','river'].includes(t),masks:(t,co)=>co.r!=='N'&&['village','forest','city','savanna'].includes(t)};
 function startEvent(force){
   const t0=G.sc.t;let keys=Object.keys(EVENTS).filter(k=>k!==G.lastEv&&k!=='boss'&&k!=='boss2'&&!(k==='ride'&&!rideFor(G.sc,G.co))&&!(k==='culture'&&!CULTURE[G.co.c])&&!(EV_T[k]&&!EV_T[k](t0,G.co)));
-  if(keys.includes('culture'))keys.push('culture','culture');if(keys.includes('ride'))keys.push('ride');
-  let k=force||pick(keys);if(!force&&G.firstRide&&keys.includes('ride')){k='ride';G.firstRide=0;}G.lastEv=k;const [name,dur]=EVENTS[k];
+  if(keys.includes('culture'))keys.push('culture','culture');if(keys.includes('ride'))keys.push('ride');if(keys.includes('quiz'))keys.push('quiz');
+  let k=force||pick(keys);if(!force&&G.firstRide&&keys.includes('ride')){k='ride';G.firstRide=0;}else if(!force&&G.firstQuiz&&!G.firstRide&&keys.includes('quiz')){k='quiz';G.firstQuiz=0;}G.lastEv=k;const [name,dur]=EVENTS[k];
   G.ev={k,t:0,dur,acc:0};G.events++;
   let label=name;
   if(k==='ride'){label=rideStart(rideFor(G.sc,G.co)||'zebra');}
+  if(k==='quiz'){if(!quizStart()){G.ev=null;G.nextEv=G.t+2;return;}label=hostName(G.co)+' T’INTERROGE !';}
   if(k==='fest'){auMood('sped');}
   if(k==='giant'){addObst(G.dist+W+60,'goat',{scale:2.2,vx:-48,giant:1});}
   if(k==='flash'){G.flash={got:0,c0:G.cauris};}
@@ -160,7 +163,7 @@ function startEvent(force){
   if(k==='boss'||k==='boss2'){G.ev.k='boss';rbStart();return;}
   G.evBan={t:0,txt:label};sfx('zone');
 }
-function endEvent(){
+function endEvent(){if(G.ev&&G.ev.k==='quiz')G.quiz=null;
   const k=G.ev.k;
   if(k==='ride')rideEnd();
   if(k==='flash'){const got=G.cauris-G.flash.c0;if(got>=15){G.score+=1500;G.lives=Math.min(9,G.lives+1);G.evBan={t:0,txt:'DÉFI RÉUSSI ! +1500 ET 1 VIE'};sfx('1up');}else{G.evBan={t:0,txt:'DÉFI RATÉ : '+got+'/15'};}G.flash=null;}
@@ -169,14 +172,14 @@ function endEvent(){
   if(k==='boss'&&G.rb){G.rb.st='flee';bossSay(G.rb,BYE,1);G.beat=G.beat||{};G.beat[G.rb.key]=(G.beat[G.rb.key]||0)+1;G.evBan={t:0,txt:"IL S'ENFUIT ! IL REVIENDRA…"};}
   G.ev=null;G.nextEv=G.t+rnd(9,15);auMood(speedMood());
 }
-function updEvent(dt){
+function updEvent(dt){if(G.ev&&G.ev.k==='quiz'){quizUpdate(dt);if(!G.quiz){G.ev.t=G.ev.dur;}}
   const e=G.ev;e.t+=dt;e.acc+=dt;
   if(e.k==='rain'&&e.acc>.11){e.acc=0;G.ents.push({type:'coin',x:G.dist+rnd(130,W+40),y:-10,vy:rnd(70,120),fall:1});}
   if(e.k==='herd'&&e.acc>.6&&e.t<e.dur-1.2){e.acc=0;const k=Math.random()<.5?'zebra':'gnu';addObst(G.dist+W+40,k,{soft:1,vx:-70});}
   if(e.k==='fest'&&e.acc>.08){e.acc=0;G.parts.push({x:rnd(0,W),y:-4,vx:rnd(-20,20),vy:rnd(40,90),life:2.5,col:pick(['#f8b800','#e40058','#00a800','#3cbcfc','#fcfcfc']),s:2});}
   if(e.k==='storm'&&e.acc>.03){e.acc=0;G.parts.push({x:W+4,y:rnd(20,GY),vx:-rnd(260,420),vy:rnd(-10,20),life:1.6,col:pick(['#e0a878','#d8a060','#fce0a8']),s:2});}
-  if(e.k==='culture'){if(e.kind==='masks'){if(e.acc>.75&&e.t<e.dur-1){e.acc=0;addObst(G.dist+W+40,'mask',{soft:1,vx:-25});}}else if(e.acc>.08){e.acc=0;const fc=flagCols(G.co.c);G.parts.push({x:rnd(0,W),y:-4,vx:rnd(-20,20),vy:rnd(40,90),life:2.5,col:fc.length?pick(fc):'#f8b800',s:2});}}
-  if(e.k==='masks'&&e.acc>.75&&e.t<e.dur-1){e.acc=0;addObst(G.dist+W+40,'mask',{soft:1,vx:-25});if(Math.random()<.5)sfx('call');}
+  if(e.k==='culture'){if(e.kind==='masks'){if(e.acc>.75&&e.t<e.dur-1){e.acc=0;addObst(G.dist+W+40,'mask_'+maskKey(G.co.c),{soft:1,vx:-25});}}else if(e.acc>.08){e.acc=0;const fc=flagCols(G.co.c);G.parts.push({x:rnd(0,W),y:-4,vx:rnd(-20,20),vy:rnd(40,90),life:2.5,col:fc.length?pick(fc):'#f8b800',s:2});}}
+  if(e.k==='masks'&&e.acc>.75&&e.t<e.dur-1){e.acc=0;addObst(G.dist+W+40,'mask_'+maskKey(G.co.c),{soft:1,vx:-25});if(Math.random()<.5)sfx('call');}
   if(e.k==='market'&&e.acc>.42&&e.t<e.dur-.8){e.acc=0;G.ents.push({type:'fruit',x:G.dist+W+10,y:GY-rnd(20,60),vx:rnd(-90,-40),vy:rnd(-260,-160),e:pick(['🥭','🍌','🍍','🥥','🍉','🥑'])});}
   if(e.k==='boss'){if(e.t>=e.dur&&G.rb&&G.rb.st!=='dying'&&G.rb.st!=='flee')endEvent();}
   else if(e.k!=='portal'&&e.t>=e.dur)endEvent();
@@ -208,7 +211,7 @@ function update(dt){if(G.warp){updWarp(dt);G.t+=dt;return;}if(G.mode!=='demo')mo
   // musique qui monte
   if(!demo){const want=G.layerT<1.2?2:3;if(want!==AU.layers)AU.layers=want;}
   // événements
-  if(!demo){rideUpdate(dt);rideOutUpdate(dt);if(G.rb&&G.rb.sayT>0)G.rb.sayT-=dt;
+  if(!demo){rideUpdate(dt);rideOutUpdate(dt);ambUpdate(dt);if(G.rb&&G.rb.sayT>0)G.rb.sayT-=dt;
     if(G.ev)updEvent(dt);else if(G.bossAt&&G.t>G.bossAt&&G.phase==='run'){G.bossAt=0;startEvent('boss');}else if(G.t>G.nextEv&&G.phase==='run')startEvent();}
   // missions
   if(!demo&&Math.floor(G.t*4)!==Math.floor((G.t-dt)*4)){G.mis.forEach((m,i)=>{if(m[3]()>=m[2]){G.misDone.push(m[0]);G.score+=2000;SAVE.missions++;G.evBan={t:0,txt:'MISSION : '+m[1].toUpperCase()+' +2000'};sfx('win');G.mis[i]=newMission();}});G.mis=G.mis.filter(Boolean);}
@@ -240,6 +243,7 @@ function update(dt){if(G.warp){updWarp(dt);G.t+=dt;return;}if(G.mode!=='demo')mo
     switch(e.type){
       case 'coin':{let dx=sx-PX,dy=e.y-(p.y-14);if((G.pw.magnet>0||smash)&&Math.abs(dx)<110&&Math.abs(dy)<110){e.x-=dx*dt*7;e.y-=dy*dt*7;dx=e.x-G.dist-PX;dy=e.y-(p.y-14);}if(Math.abs(dx)<15&&e.y>p.y-36&&e.y<p.y+8){e.dead=true;getCoin(e.x-G.dist,e.y);}break;}
       case 'item':if(Math.abs(sx-PX)<14&&Math.abs(e.y-(p.y-14))<22){e.dead=true;getItem(e,sx);}break;
+      case 'fab':if(Math.abs(sx-PX)<18&&Math.abs(e.y-(p.y-14))<26){e.dead=true;getFabric(e,sx);}break;
       case 'pow':if(Math.abs(sx-PX)<14&&Math.abs(e.y-(p.y-14))<20){e.dead=true;getPow(e.k,sx,e.y);}break;
       case 'obst':{
         if(!e.said&&sx<PX+(e.k==='moto'?220:120)&&['goat','sheep','moto','chicken'].includes(e.k)){e.said=1;e.say=e.giant?'BEEEEEE!':e.k==='moto'?'POUET!':e.k==='chicken'?'COT!':'BEEE!';sfx(e.k==='moto'?'honk':'goat');setTimeout(()=>e.say=0,900);}
@@ -325,10 +329,13 @@ function render(){
   const labels=[];
   if(G.fade>0&&G.prevSc){drawBG(G.prevSc,[]);ctx.globalAlpha=clamp(1-G.fade/.55,0,1);drawBG(sc,labels);ctx.globalAlpha=1;}else drawBG(sc,labels);
   if(G.ev&&G.ev.k==='storm'){ctx.fillStyle='rgba(216,160,96,.42)';ctx.fillRect(0,0,W,HH);}
+  drawAmb(t);
   if(G.rainbow>0){ctx.globalAlpha=Math.min(1,G.rainbow)*.55;['#e40058','#f83800','#f8b800','#00a800','#0078f8','#6844fc'].forEach((col,i)=>{ctx.strokeStyle=col;ctx.lineWidth=4;ctx.beginPath();ctx.arc(W*.6,GY+30,170-i*4,Math.PI,0);ctx.stroke();});ctx.globalAlpha=1;}
   {const nx=G.plan[G.pi+1];if(nx&&!nx.stay){const x=nx.start-G.dist;if(x>-90&&x<W+90){drawPortalGate(ctx,x,GY,nx.co,t,1);if(!nx.hum&&x<W){nx.hum=1;if(G.mode!=='demo')sfx('portal');}}}}
   for(const pl of G.plats){const x=pl.x-G.dist;if(x>W||x+pl.w<0)continue;R(ctx,x,pl.y,pl.w,6,'#8b5a2b');R(ctx,x,pl.y,pl.w,2,'#c48a4a');patFill(ctx,'kente',['#f8b800','#e40058','#00a800'],x+4,pl.y+6,pl.w-8,3);R(ctx,x+6,pl.y+6,3,GY-pl.y-6,'#5c3418');R(ctx,x+pl.w-9,pl.y+6,3,GY-pl.y-6,'#5c3418');}
   for(const e of G.ents){if(e.dead)continue;const x=e.x-G.dist;if(x<-80||x>W+80)continue;
+    if(e.type==='fab'){const by=e.y+Math.round(Math.sin(t*2.5)*4);C(ctx,x,by,20+Math.sin(t*6)*2,'rgba(252,224,168,.4)');ctx.drawImage(fabricIcon(e.cc),Math.round(x-13),Math.round(by-10),27,21);
+      for(let i=0;i<3;i++){const a=t*3+i*2.1;R(ctx,Math.round(x+Math.cos(a)*18),Math.round(by+Math.sin(a)*12),2,2,'#fff');}}
     if(e.type==='item'){const by=e.y+Math.round(Math.sin(t*3)*3);C(ctx,x,by,15,'rgba(248,216,120,.45)');emoji(ctx,BY[e.cc].items[e.idx][0],x,by,22);if(Math.floor(t*4)%2)R(ctx,x+12,by-14,3,3,'#fff');}
     else if(e.type==='pow'){const by=e.y+Math.round(Math.sin(t*4)*2);powIcon(ctx,e.k,x,by,t);}
     else if(e.type==='fruit')emoji(ctx,e.e,x,e.y,13);
@@ -382,10 +389,10 @@ function render(){
   {const nx=G.plan[G.pi+1];if(nx&&!nx.stay){const x=(nx.start-G.dist)*RS;if(x>-60&&x<NW+60){portalLabel(x,(GY-104)*RS,nx.co,t);if(G.mode!=='demo'&&x>PX*RS-4&&Math.floor(t*4)%2)txt(p0dbl()?'DOUBLE SAUT = ON RESTE ICI':'SAUTE DEDANS POUR Y ALLER !',Math.round(x),Math.round((GY-104)*RS)-12,'#58f898','center');}}}
   drawWarp();
   quantize();
-  ctx.setTransform(1,0,0,1,0,0);heroDraw();
+  ctx.setTransform(1,0,0,1,0,0);drawFabCape();heroDraw();
   // HUD redessiné ~30 fois/s (largement assez pour du texte) : économise du temps CPU sur les petits téléphones
   const hn=performance.now();if(hudKey!==G.mode+G.ended||hn-hudT>=30){hudKey=G.mode+G.ended;hudT=hn;
-    hudBegin();if(G.mode!=='demo'){for(const tx of G.texts)txt(tx.txt,Math.round(tx.x*RS),Math.round(tx.y*RS),tx.col,'center');drawTopHUD();drawPop();drawEvBan();drawCard();drawBossSay();if(G.hint>0)drawHint();if(G.ready>0)txt(G.ready>1.1?'PRET ?':'PARTEZ !',NW/2,84,'#f8b800','center',16);}hudEnd();}
+    hudBegin();if(G.mode!=='demo'){for(const tx of G.texts)txt(tx.txt,Math.round(tx.x*RS),Math.round(tx.y*RS),tx.col,'center');drawTopHUD();drawPop();drawEvBan();drawQuiz();drawCard();drawBossSay();if(G.hint>0)drawHint();if(G.ready>0)txt(G.ready>1.1?'PRET ?':'PARTEZ !',NW/2,84,'#f8b800','center',16);}hudEnd();}
 }
 const HEART=['.XX.XX.','XXXXXXX','XXXXXXX','.XXXXX.','..XXX..','...X...'];
 function pxCauri(x,y){TC.drawImage(cauriCanvas(),x-1,y-1);}
@@ -412,8 +419,8 @@ function drawCard(){const c=G.card;if(!c)return;const dt=G.t-c.t0;if(dt>6.5||dt<
   // en haut, dans le ciel : jamais devant le héros ni le sol
   // carte compacte (petite police, nette grâce au calque HUD) : environ 25 px de haut
   const k=Math.min(1,dt*5,(6.5-dt)*4),lines=wrap(asc(c.d),46).slice(0,2),w=Math.min(NW-60,Math.max(asc(c.n).length*6,...lines.map(l=>l.length*5))+16),h=12+lines.length*7,x=Math.round(NW/2-w/2),y=Math.round(cardY()-(1-k)*8);
-  TC.globalAlpha=k*.92;R(TC,x,y,w,h,'rgba(0,0,0,.66)');R(TC,x,y,2,h,'#f8b800');
-  txt('★ '+asc(c.n),x+6,y+3,'#f8b800','left',6,false);lines.forEach((l,i)=>txt(l,x+6,y+11+i*7,'#fcfcfc','left',5,false));TC.globalAlpha=1;}
+  const ox=c.img?28:0,W2=w+ox;TC.globalAlpha=k*.92;R(TC,x-ox/2,y,W2,Math.max(h,c.img?22:0),'rgba(0,0,0,.66)');R(TC,x-ox/2,y,2,Math.max(h,c.img?22:0),'#f8b800');if(c.img)TC.drawImage(c.img,0,0,36,24,x-ox/2+4,y+3,24,16);
+  txt('★ '+asc(c.n),x+6+ox/2,y+3,'#f8b800','left',6,false);lines.forEach((l,i)=>txt(l,x+6+ox/2,y+11+i*7,'#fcfcfc','left',5,false));TC.globalAlpha=1;}
 // zone des messages : sous le HUD, dans le ciel ; bandeau d'abord, carte culture juste dessous (jamais sur le sol ni le héros)
 function banY(){return G.pop?72:G.rb?53:40;}
 function cardY(){return banY()+(G.evBan?18:0);}
@@ -499,9 +506,11 @@ function showDetail(co){
    <b>SYMBOLE</b><span>${iconHTML(co.em[0],12,20)} ${co.em[1]}</span>${CULTURE[co.c]?`<b>CULTURE</b><span>${s.cult?esc(cultureOf(co.c).n)+' — '+esc(cultureOf(co.c).d):tr('??? À DÉCOUVRIR EN JOUANT DANS CE PAYS')}</span>`:''}<b>VISITES</b><span>${s.v} · ${fmtT(s.t)}</span></div></div>
   <div class="lbl">LES LIEUX (${plCount(s)}/${co.ch.length} VISITÉS)</div><div class="chaps">${co.ch.map((c,i)=>`<div><b style="color:var(--gold)">${s.pl&(1<<i)?c.p.toUpperCase():'??? LIEU À DÉCOUVRIR'}</b><br>${s.pl&(1<<i)?c.txt:'Cours encore : ce lieu peut apparaître à tout moment.'}</div>`).join('')}</div>
   <div class="lbl">SOUVENIRS</div><div class="items">${co.items.map((it,i)=>`<div class="item${s.items[i]?'':' no'}">${iconHTML(it[0])}<span>${it[1]}</span></div>`).join('')}</div>
+  ${TISSU[co.c]?`<div class="lbl">TISSU LÉGENDAIRE</div><div class="fabrow"><canvas id="dFab" width="96" height="64"></canvas><div>${fabGot(co.c)?`<b style="color:var(--gold)">${esc(fabricOf(co.c).n)}</b><br>${esc(fabricOf(co.c).d)}`:tr('??? FLOTTE TRÈS HAUT DANS LE CIEL DE CE PAYS : DOUBLE SAUT !')}</div></div>`:''}
+  ${SAVOIR[co.c]?`<div class="lbl">CARNET DU SAVOIR (${SAVOIR[co.c].filter((_,i)=>knowOf(co.c)&(1<<i)).length}/${SAVOIR[co.c].length})</div><div class="chaps">${SAVOIR[co.c].map((f,i)=>knowOf(co.c)&(1<<i)?`<div><b style="color:#58f898">${esc(f[1]).toUpperCase()}</b><br>${esc(LANG==='en'?f[3]:f[2])}</div>`:`<div><b>???</b><br>${tr('Réponds au griot pour débloquer cette fiche.')}</div>`).join('')}</div>`:''}
   <p class="small">LE SAVAIS-TU ? ${co.fact}</p>
   <div class="btns"><button class="btn ghost" id="dMap">RETOUR AU PASSEPORT</button></div>`;
-  $('dFlag').appendChild(flagCanvas(co.c,180,120));
+  $('dFlag').appendChild(flagCanvas(co.c,180,120));{const fc=$('dFab');if(fc){const x=fc.getContext('2d');x.imageSmoothingEnabled=false;if(fabGot(co.c))x.drawImage(fabricCanvas(co.c),0,0,96,64);else{x.fillStyle='#222';x.fillRect(0,0,96,64);x.fillStyle='#555';x.font='24px monospace';x.fillText('?',40,42);}}}
   $('dMap').onclick=$('dBack').onclick=()=>{sfx('click');show('map');};show('detail');
 }
 let SORT='region';

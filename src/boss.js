@@ -171,7 +171,7 @@ function drawBossFx(b){
 }
 // ---------- boss du runner : un duel en pleine course ----------
 function rbStart(){
-  const key=bossFor(G.sc),d=BOSSES[key],[w,h]=bossDims(d),again=!!(G.beat&&G.beat[key]),hp=(d.hp||3)+(again?1:0);
+  const key=bossFor(G.sc),d=key==='mask'?Object.assign({},BOSSES.mask,{src:'mask_'+maskKey(G.co.c),n:'LE MASQUE '+MASKS[maskKey(G.co.c)].n}):BOSSES[key],[w,h]=bossDims(d),again=!!(G.beat&&G.beat[key]),hp=(d.hp||3)+(again?1:0);
   // entrée fracassante : il tombe du ciel (ou sort de terre pour Bida), puis il nargue
   const home=PX+250;
   G.rb={key,d,sx:d.fly?W+40:home,y:d.fly?GY-70:d.hard?GY+h:-40,vy:0,w,h,hp,max:hp,inv:0,st:d.fly?'enter':d.hard?'rise':'drop',t:0,n:3,proj:[],fr:0,face:-1,rage:again?1.25:1,again,say:null,sayT:0,dance:0};

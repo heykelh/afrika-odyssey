@@ -121,3 +121,8 @@ Object.assign(UI_EN,{'Monte sur un animal':'Ride an animal','GIRAFE':'GIRAFFE','
  'JE CHARGE, TU FUIS !':'I CHARGE, YOU RUN!','À GENOUX DEVANT HANNIBAL !':'KNEEL BEFORE HANNIBAL!','UNE PIQÛRE ? GRATUIT !':'A STING? IT’S FREE!','TU ES DIGNE !':'YOU ARE WORTHY!','ENCORE !':'AGAIN!','RELÈVE-TOI !':'GET UP!',
  'TAPE OU ESPACE : SAUTER':'TAP OR SPACE: JUMP','2 FOIS : DOUBLE SAUT · BAS : GLISSER':'TWICE: DOUBLE JUMP · DOWN: SLIDE',"IL S'ENFUIT ! IL REVIENDRA…":'IT RAN AWAY! IT’LL BE BACK…'});
 UI_RX.push([/^EN SELLE : (.+) !$/,m=>'SADDLE UP: '+(UI_EN[m[1]]||m[1])+'!'],[/^LE RETOUR : (.+) !$/,m=>'THE RETURN: '+(UI_EN[m[1]]||m[1])+'!'],[/^BOSS : (.+) ! SAUTE-LUI DESSUS$/,m=>'BOSS: '+(UI_EN[m[1]]||m[1])+'! JUMP ON IT']);
+// ---- v24 : griot, tissus, masques
+Object.assign(UI_EN,{'LE GRIOT T’INTERROGE !':'THE GRIOT QUIZZES YOU!','TISSU LÉGENDAIRE !':'LEGENDARY CLOTH!','TISSU : +400':'CLOTH: +400','TISSU LÉGENDAIRE':'LEGENDARY CLOTH',
+ '??? FLOTTE TRÈS HAUT DANS LE CIEL DE CE PAYS : DOUBLE SAUT !':'??? IT FLOATS HIGH IN THIS COUNTRY’S SKY: DOUBLE JUMP!','Réponds au griot pour débloquer cette fiche.':'Answer the griot to unlock this card.','OOH-HO !':'OOH-HO!'});
+UI_RX.push([/^CARNET DU SAVOIR \((\d+)\/(\d+)\)$/,m=>'BOOK OF KNOWLEDGE ('+m[1]+'/'+m[2]+')'],[/^LE MASQUE (.+)$/,m=>'THE '+m[1]+' MASK']);
+UI_RX.push([/^(.+) T’INTERROGE !$/,m=>{const h=Object.values(HOSTS).find(v=>v[0]===m[1]);return (h?h[1]:m[1])+' QUIZZES YOU!';}]);
