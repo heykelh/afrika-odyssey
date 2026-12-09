@@ -18,7 +18,12 @@ const hilite=h=>{const n=parseInt(h.slice(1),16),l=(n>>16)+(n>>8&255)+(n&255);re
 // le héros est dessiné dans heropx.js (style SNES)
 // icônes : un émoji réduit à quelques pixels, palette NES, contour noir
 const ICO=new Map();
+// icônes pixel des nouveaux objets : pain de singe (fruit du baobab), pili-pili, calebasse
+const PXOBJ={BAO:{p:{g:'#5c7a2c',G:'#8cac48',b:'#4a3018',l:'#c8d888'},r:["......bb....",".....b......","....gGGg....","...gGlGGg...","...gGGGGg...","..gGGlGGGg..","..gGGGGGGg..","..gGGGGlGg..","..gGGGGGGg..","...gGGGGg...","...gGGGGg...","....gggg...."]},
+ PIL:{p:{r:'#c81818',R:'#f83830',l:'#fca090',g:'#2c8a2c',G:'#58b838'},r:["........gG..",".......gG...","......rrg...",".....rRRr...","....rRlRr...","....rRRRr...","...rRRRr....","...rRRr.....","..rRRr......","..rRr.......",".rr.........",".r.........."]},
+ CAL:{p:{b:'#8c5a20',B:'#c88838',l:'#f0c878',d:'#5c3410',k:'#3a2410'},r:[".....kk.....","....dBBd....","....dBBd....","...dBBBBd...","..dBlBBdBd..",".dBlBBBdBBd.",".dBBBBBdBBd.",".dBBBBBdBBd.",".dBBBBBdBBd.","..dBBBBdBd..","...dddddd...","............"]}};
 function pixIcon(e,n){const key=e+n;if(ICO.has(key))return ICO.get(key);
+  if(PXOBJ[e]){const o=PXOBJ[e],s=document.createElement('canvas');s.width=s.height=n;const x=s.getContext('2d'),k=n/12;o.r.forEach((row,j)=>{for(let i=0;i<12;i++){const ch=row[i];if(ch!=='.'){x.fillStyle=o.p[ch];x.fillRect(Math.floor(i*k),Math.floor(j*k),Math.ceil(k),Math.ceil(k));}}});ICO.set(key,s);return s;}
   if(e==='AFK'){const a=afrikaCanvas(),s=document.createElement('canvas');s.width=s.height=n+2;const x=s.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(a,0,0,n+2,n+2);ICO.set(key,s);return s;}
   const big=document.createElement('canvas');big.width=big.height=n*4;const b=big.getContext('2d');b.font=(n*3.5)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';b.textAlign='center';b.textBaseline='middle';b.fillText(e,n*2,n*2.15);
   const s=document.createElement('canvas');s.width=s.height=n;const x=s.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(big,0,0,n,n);

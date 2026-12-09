@@ -47,7 +47,7 @@ const BC=new Map();
 // Bida perd une tête à chaque coup : on efface les pixels marqués 1..7 (têtes), a..g (yeux), h..n (langues) au-delà des PV
 function bidaImg(hp,fr){const k='bida'+hp+'_'+fr;if(BC.has(k))return BC.get(k);const b=BBMP.bida,keep=c=>{const d='1234567'.indexOf(c),e='abcdefg'.indexOf(c),t='hijklmn'.indexOf(c);const i=Math.max(d,e,t);return i<0||i<hp;};
   const rows=b.r.map((r,y)=>[...r].map((c,x)=>keep(c)?c:'.').join(''));const rr=fr?rows.map((r,y)=>y<16?(' '+r).slice(0,r.length).replace(/ /g,'.'):r):rows;const c=bmpCanvas(rr,b.pal,true);BC.set(k,c);return c;}
-function bossImg(d,fr,hp){fr=fr%2;if(d.src==='bida')return bidaImg(hp==null?(d.hp||7):hp,fr);if(d.mob)return mobCanvas(d.mob,fr);if(d.src==='taxi')return busCanvas(G.co.c,fr);const k=d.src+fr;if(BC.has(k))return BC.get(k);const b=BBMP[d.src]||FAUNA[d.src];const c=bmpCanvas(fr?legs2(b.r):b.r,b.pal,true);BC.set(k,c);return c;}
+function bossImg(d,fr,hp){fr=fr%2;{const hd=bossPx(d.src||d.mob,fr);if(hd)return hd;}if(d.src==='bida')return bidaImg(hp==null?(d.hp||7):hp,fr);if(d.mob)return mobCanvas(d.mob,fr);if(d.src==='taxi')return busCanvas(G.co.c,fr);const k=d.src+fr;if(BC.has(k))return BC.get(k);const b=BBMP[d.src]||FAUNA[d.src];const c=bmpCanvas(fr?legs2(b.r):b.r,b.pal,true);BC.set(k,c);return c;}
 
 const BOSSES={
  camel:{n:'LE CHAMEAU FOU',src:'camel',s:2.4,seq:[['charge'],['tired'],['hop',2],['charge'],['tired']],sp:170,bon:'wings',bn:'AILES DU DÉSERT',bd:'SAUTS INFINIS 15 S',snd:'grunt'},
@@ -72,7 +72,7 @@ const BOSS_BY={desert:['camel','scorpion'],oasis:['camel','scorpion'],savanna:['
  beach:['crab'],island:['crab'],mountain:['vulture','gorilla'],highland:['vulture','ostrich'],city:['taxi','mask'],souk:['taxi','mask'],medina:['taxi','mask'],village:['mask','lion']};
 const BOSS_CO={sn:'kank',gm:'kank',gw:'kank',wgd:'bida',sol:'robot',kmt:'sphinx',ksh:'sphinx',eg:'sphinx',sba:'sphinx',crt:'warel',edo:'warel',ash:'warel',knb:'warel',msi:'buffalo',shr:'camel',zul:'buffalo',gzb:'buffalo'};
 const bossFor=sc=>(BOSS_CO[sc.c]&&(sc.c==='sol'||Math.random()<.8))?BOSS_CO[sc.c]:pick(BOSS_BY[sc.t]||['lion']);
-function bossDims(d){const im=bossImg(d,0);return [im.width*d.s/RS,im.height*d.s/RS];}
+function bossDims(d){const im=bossImg(d,0),s=d.s/(im.hd||1);return [im.width*s/RS,im.height*s/RS];}
 
 function giveBossBonus(d,x,y){
   const k=d.bon;
@@ -151,7 +151,7 @@ function hitBoss(b){
   else{b.ai=b.ai%b.d.seq.length;bossNext(b);if(b.act[0]==='tired')bossNext(b);}
 }
 function drawBossNative(b,x,y,t){
-  const d=b.d,im=bossImg(d,Math.floor(b.fr),b.hp),s=d.s,dw=Math.round(im.width*s),dh=Math.round(im.height*s);
+  const d=b.d,im=bossImg(d,Math.floor(b.fr),b.hp),s=d.s/(im.hd||1),dw=Math.round(im.width*s),dh=Math.round(im.height*s);
   ctx.save();ctx.translate(Math.round(x)+(b.face>0?dw:0),Math.round(y)+1);ctx.scale(b.face>0?-1:1,b.st==='dying'?-1:1);
   if(b.inv>0&&Math.floor(b.inv*14)%2)ctx.globalAlpha=.45;ctx.drawImage(im,0,-dh,dw,dh);ctx.restore();
   if(b.st==='dying'||d.nocrown)return;
@@ -258,11 +258,13 @@ function drawWeather(kind,t){
   if(kind==='rain'){ctx.fillStyle='rgba(60,188,252,.75)';for(let i=0;i<70;i++){const x=((i*53+t*-60)%NW+NW)%NW,y=((i*97+t*260)%(NH+20))-10;ctx.fillRect(Math.round(x),Math.round(y),1,4);}
     if(G.flashT>0){ctx.fillStyle='rgba(252,252,252,'+(G.flashT*4)+')';ctx.fillRect(0,0,NW,NH);}}
   else if(kind==='sand'){ctx.fillStyle='rgba(216,160,96,.32)';ctx.fillRect(0,0,NW,NH);ctx.fillStyle='#fce0a8';for(let i=0;i<60;i++){const x=((i*71-t*320)%NW+NW)%NW,y=(i*37)%NH;ctx.fillRect(Math.round(x),Math.round(y),3,1);}}
-  else if(kind==='leaves'){for(let i=0;i<14;i++){const x=((i*61-t*40)%NW+NW)%NW+Math.sin(t*2+i)*6,y=((i*43+t*28)%(NH+10))-5;ctx.fillStyle=i%3?'#00a800':'#e45c10';ctx.fillRect(Math.round(x),Math.round(y),2,1);ctx.fillRect(Math.round(x)+1,Math.round(y)+1,1,1);}}
+  // feuilles : de vraies petites feuilles qui tournoient (plus de points isolés dans le ciel)
+  else if(kind==='leaves'){for(let i=0;i<7;i++){const x=Math.round(((i*97-t*38)%NW+NW)%NW+Math.sin(t*1.6+i)*8),y=Math.round(((i*61+t*24)%(NH*.75)))+8,f=Math.floor(t*4+i)%4,col=i%3?'#58a828':'#d88828',dk=i%3?'#2c7418':'#a85818';
+    if(f%2===0){ctx.fillStyle=col;ctx.fillRect(x,y,4,2);ctx.fillRect(x+1,y-1,2,1);ctx.fillRect(x+1,y+2,2,1);ctx.fillStyle=dk;ctx.fillRect(x,y+1,4,1);}else{ctx.fillStyle=col;ctx.fillRect(x+1,y-1,2,4);ctx.fillStyle=dk;ctx.fillRect(x+1,y,1,3);}}}
   else if(kind==='mist'){for(let i=0;i<4;i++){const x=((i*140-t*12)%(NW+160)+NW+160)%(NW+160)-120,y=90+i*18;ctx.fillStyle='rgba(252,252,252,.16)';ctx.fillRect(Math.round(x),y,160,10);ctx.fillRect(Math.round(x)+20,y-4,110,4);}}
   else if(kind==='confetti'){for(let i=0;i<40;i++){const x=((i*47+Math.sin(t+i)*10)%NW+NW)%NW,y=((i*31+t*50)%(NH+10))-5;ctx.fillStyle=['#f8b800','#e40058','#00a800','#3cbcfc','#fcfcfc'][i%5];ctx.fillRect(Math.round(x),Math.round(y),2,2);}}
 }
-function weatherFor(sc){const r=Math.random(),t=sc.t;if(sc.storm)return 'sand';if(sc.c==='shr'&&(t==='desert'||t==='oasis'))return r<.55?'sand':null;if(sc.safari&&r<.5)return r<.12?'rain':'leaves';
+function weatherFor(sc){const r=Math.random(),t=sc.t;if(sc.storm)return 'sand';if(sc.c==='shr'&&(t==='desert'||t==='oasis'))return r<.55?'sand':null;if(sc.safari&&t!=='city'&&r<.5)return r<.12?'rain':'leaves';
   if((t==='desert'||t==='oasis')&&r<.35)return 'sand';if(['forest','falls','mountain','highland'].includes(t)&&r<.35)return 'mist';
   if(!['desert','oasis'].includes(t)&&r<.22)return 'rain';if(['savanna','forest','village'].includes(t)&&r<.45)return 'leaves';return null;}
 function tickWeather(dt,kind){if(G.flashT>0)G.flashT-=dt;if(kind==='rain'&&Math.random()<dt*.25){G.flashT=.22;G.shake=.15;setTimeout(()=>sfx('thunder'),200);}}

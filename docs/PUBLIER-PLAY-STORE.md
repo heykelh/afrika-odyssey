@@ -36,10 +36,10 @@ Google exige une URL publique. Au choix :
 Ensuite, remplis **Tableau de bord → Configurer votre application** avec `store/fiche-play-store.md` :
 - Règles de confidentialité → l'URL de l'étape 3 ;
 - Accès à l'application → toutes les fonctionnalités sont accessibles sans identifiant (le Premium est un achat Google Play) ;
-- Annonces → non ;
+- Annonces → **oui** (AdMob, voir l'étape 4 quater) ;
 - Classification du contenu → questionnaire (réponses dans la fiche) ;
-- Public cible → tranches conseillées dans la fiche ;
-- Sécurité des données → historique des achats (voir la fiche) ;
+- Public cible → **13 ans et plus** conseillé tant qu'il y a des pubs : avec des moins de 13 ans, le jeu entre dans le programme « Familles » (règles de pub plus strictes, examen plus long) ;
+- Sécurité des données → historique des achats + **identifiants de l'appareil (identifiant publicitaire), partagés avec Google AdMob pour la publicité**, chiffrés en transit, pas de suppression sur demande (aucun compte) ;
 - Applications gouvernementales, financières, santé → non ;
 - Fiche principale (français) → textes, icône `store/icon-512.png`, bannière `store/feature-graphic-1024x500.png`, captures `store/screenshots/fr/`.
 - **Traductions → Ajouter : anglais (en-US)** → textes anglais de la fiche, bannière `store/feature-graphic-1024x500-en.png`, captures `store/screenshots/en/`.
@@ -50,6 +50,14 @@ Les produits intégrés ne peuvent être créés **qu'après le premier envoi d'
 2. **Monétiser → Produits → Produits intégrés → Créer** : ID `passeport_premium` (exactement), prix 4,99 €, puis **Activer**.
 3. **Paramètres → Test des licences** : ajoute ton adresse Gmail et celles de quelques testeurs. Ils pourront « acheter » avec une carte de test, sans être débités.
 4. Sur le téléphone (app installée depuis le lien de test, pas l'APK) : BOUTIQUE → ACHETER → le mode Aventure et les 8 pays Premium s'ouvrent. Désinstalle / réinstalle → RESTAURER MES ACHATS doit tout rendre.
+
+## 4 quater. Publicités AdMob (30 min)
+1. Crée un compte sur **admob.google.com** avec le même compte Google, puis **Applications → Ajouter** : Android, « publiée sur Google Play : non » pour l'instant.
+2. Copie l'**ID d'application** (`ca-app-pub-XXXX~YYYY`) dans `android/app/src/main/AndroidManifest.xml` (ligne `com.google.android.gms.ads.APPLICATION_ID`).
+3. Crée 2 **blocs d'annonces** : « Récompensé » (+1 vie) et « Interstitiel » (après certaines fins de partie). Copie leurs ID dans `src/pub.js` (`ADS.reward`, `ADS.inter`) et mets `ADS.test = false`.
+4. **Confidentialité et messages → RGPD** : crée le message de consentement européen (le jeu l'affiche tout seul au premier lancement).
+5. Ajoute le fichier **app-ads.txt** que donne AdMob à la racine du site (`public/app-ads.txt`) et indique l'adresse du site dans la fiche Play.
+6. Tant que `ADS.test` est à `true`, seules des pubs de test s'affichent : ne clique jamais sur tes propres vraies pubs (compte AdMob suspendu).
 
 ## 4 ter. Profil de paiement
 **Paramètres → Profil de paiement** : obligatoire pour vendre. Google demande une adresse, un compte bancaire et des informations fiscales.
@@ -81,7 +89,7 @@ Après validation, **Production → Créer une version** : réutilise le même A
 - **Cible Android 16 (API 36)**, minimum Android 7 (API 24).
 - **Paysage** sur téléphone (`sensorLandscape`) ; Android 16 laisse tourner librement sur tablettes et pliables, le jeu s'adapte.
 - **Permissions** : paiement Google Play (`BILLING`, ajoutée par la bibliothèque) et notifications (`POST_NOTIFICATIONS`, demandée seulement si le joueur active le rappel). Pas d'alarme exacte (retirée du manifeste).
-- **Plugins** : `@capgo/native-purchases` (Google Play Billing 9) et `@capacitor/local-notifications`. Après une mise à jour des plugins : `npx cap sync android`.
+- **Plugins** : `@capgo/native-purchases` (Google Play Billing 9), `@capacitor/local-notifications` et `@capacitor-community/admob` 8.4.2 (pubs). Après une mise à jour des plugins : `npx cap sync android`.
 - **Premium** : vérifié à chaque démarrage auprès de Google Play (un remboursement le retire). Sur le site web, le Premium n'existe pas : la boutique renvoie vers l'appli.
 
 ## Checklist à faire sur un vrai téléphone (test fermé)
@@ -94,3 +102,5 @@ Après validation, **Production → Créer une version** : réutilise le même A
 - [ ] Rappel du soir : autorisation demandée, notification reçue vers 18 h 30, désactivation.
 - [ ] Mettre l'appli en arrière-plan pendant une partie : pause automatique, son coupé.
 - [ ] Galerie, passeport, stats, tuto, AIDE en paysage.
+- [ ] Pubs de test : à la dernière vie, « REGARDER UNE PUB : +1 VIE » → la vidéo de test → on repart ; une pub plein écran au plus 1 fin de partie sur 3 (à partir de la 4e partie) ; aucune pub après achat du Premium.
+- [ ] Formulaire de consentement RGPD affiché au premier lancement (téléphone réglé en Europe).

@@ -12,9 +12,9 @@ var DAILY_REWARD = 250;
 
 var WEB_BUY_URL = ''; // lien de paiement web (ex. Stripe Payment Link) : vide = bouton masqué
 function isNative() { return typeof NATIVE !== 'undefined' && !!NATIVE; }
-function isPremium() { return isNative() ? !!SAVE.prem : !!(SAVE.webPrem && SAVE.webCode); }
+function isPremium() { if (SAVE.allOpen) return true; return isNative() ? !!SAVE.prem : !!(SAVE.webPrem && SAVE.webCode); }
 function landOpen(co) {
-  if (!co || !co.bonus) return true;
+  if (!co || !co.bonus || SAVE.allOpen) return true;
   if (BONUS_FREE.includes(co.c)) return true;
   if (BONUS_COST[co.c] != null) return (SAVE.unl || []).includes(co.c);
   return isPremium();
@@ -117,7 +117,7 @@ function metaEndRun() { // appelé par endRun()
 
 // ---------- aides la première fois qu'on ramasse chaque pouvoir ----------
 var POW_HINT = { afrika: 'MAMA AFRIKA : INVINCIBLE 12 S !', magnet: 'AIMANT : LES CAURIS VIENNENT À TOI', shield: 'BOUCLIER : UN COUP GRATUIT', x2: 'SCORE x2 PENDANT 10 S',
-  slow: 'RALENTI : TOUT VA MOINS VITE', heart: 'UNE VIE EN PLUS !', fever: 'FIÈVRE DU DJEMBÉ : FONCE !', wings: 'AILES : SAUTE À L’INFINI', giant: 'GÉANT : ÉCRASE TOUT !', speed: 'SUPER VITESSE !' };
+  slow: 'RALENTI : TOUT VA MOINS VITE', heart: 'UNE VIE EN PLUS !', fever: 'INVINCIBLE : FONCE !', baobab: 'PAIN DE SINGE : TU GRANDIS !', pili: 'PILI-PILI : LANCE LE FEU !', calebasse: 'CALEBASSE : +1 VIE !', wings: 'AILES : SAUTE À L’INFINI', giant: 'GÉANT : ÉCRASE TOUT !', speed: 'SUPER VITESSE !' };
 function firstHint(k) {
   const seen = SAVE.hints || (SAVE.hints = []);
   if (!POW_HINT[k] || seen.includes(k) || !G || G.mode === 'demo') return;
@@ -206,7 +206,15 @@ async function toggleRemind() {
 
 // ---------- mode créateur : 7 appuis sur la version (AIDE) → galerie entièrement ouverte ----------
 var DEV_TAPS = 0;
-function devTap() { if (++DEV_TAPS < 7) return; DEV_TAPS = 0; SAVE.dev = SAVE.dev ? 0 : 1; persist(); sfx('powup'); toast(SAVE.dev ? 'MODE CRÉATEUR : GALERIE COMPLÈTE' : 'MODE CRÉATEUR DÉSACTIVÉ'); }
+// 7 appuis → un champ « code créateur » apparaît. Le bon code (vérifié par son empreinte SHA-256, jamais écrit en clair) ouvre tout :
+// les 20 pays bonus, le Passeport Premium, la galerie. Il marche hors ligne, sur le site comme dans l'appli.
+const UNLOCK_H = 'a79eecc515b8e5c5962f97860512c85f5e10d704e81af8b1f9033aa7347e30c6';
+async function sha256hex(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+async function tryUnlock(code) { let h = ''; try { h = await sha256hex(String(code).trim().toUpperCase()); } catch (e) { } if (h !== UNLOCK_H) { sfx('hit'); toast('CODE INCONNU'); return false; }
+  SAVE.allOpen = 1; SAVE.dev = 1; persist(); if (typeof applyFeatures === 'function') applyFeatures(); sfx('powup'); toast('TOUS LES PAYS SONT OUVERTS !'); return true; }
+function devTap() { if (++DEV_TAPS < 7) return; DEV_TAPS = 0; if ($('devBox')) return; const vt = $('verTxt'); if (!vt) return;
+  const d = document.createElement('div'); d.id = 'devBox'; d.className = 'codebox'; d.innerHTML = '<input id="devIn" maxlength="24" placeholder="CODE CRÉATEUR" autocomplete="off" spellcheck="false" aria-label="Code créateur"><button class="btn" id="devBtn">OK</button>';
+  vt.after(d); const go = () => tryUnlock($('devIn').value); $('devBtn').onclick = go; $('devIn').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') go(); }; $('devIn').focus(); }
 function placeSeen(co, zi) { return !!SAVE.dev || !!(stOf(co.c).pl & (1 << zi)); }
 
 // ---------- petit message en bas de l'écran ----------

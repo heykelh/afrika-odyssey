@@ -223,7 +223,7 @@ function bumpBlock(s){
     if(c==='warp'){openPortal(s.x+s.w/2+60);return;}
     if(c==='coin'){G.A.coins.push({x:s.x+s.w/2,y:s.y-10,pop:1,vy:-260});sfx('blockcoin');}
     else if(c==='heart'){G.A.pows.push({x:s.x+s.w/2,y:s.y-16,k:'heart'});sfx('powup');floatText(s.x-G.dist,s.y-20,'BLOC SECRET !','#58f898');}
-    else{G.A.pows.push({x:s.x+s.w/2,y:s.y-16,k:Math.random()<.12?'afrika':pick(['magnet','x2','shield','fever','heart'])});sfx('powup');}}
+    else{G.A.pows.push({x:s.x+s.w/2,y:s.y-16,k:Math.random()<.12?'afrika':pick(['magnet','x2','shield','heart'])});sfx('powup');}}
   else if(s.k==='brick'){s.broken=true;sfx('stomp');G.score+=50;for(let i=0;i<8;i++)G.parts.push({x:s.x-G.dist+9,y:s.y+9,vx:rnd(-80,80),vy:rnd(-220,-60),life:.8,col:s.mat,s:3,g:1});}
   else sfx('bump');
 }

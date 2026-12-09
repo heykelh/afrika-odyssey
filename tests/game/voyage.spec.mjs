@@ -78,3 +78,7 @@ test('musique par lieu : style emprunté (Sahara algérien = touareg) et fichier
     A.musicFiles(old); return out; });
   expect(r.bor).toBe('shr'); expect(r.none).toBeNull(); expect(r.f1).toBe('alger.m4a'); expect(r.f2).toBe('dz.m4a'); expect(r.f3).toBe('nord.m4a'); expect(r.f4).toBeNull();
 });
+test('oued Souhil (Nabeul) : lit de sable à sec, pas une rivière', async () => {
+  const r = await run(() => { const A = __AO, tn = A.COUNTRIES.find(c => c.c === 'tn'), z = tn.ch.find(z => (z.p0 || z.p).includes('Souhil')); return z && z.t; });
+  expect(r).not.toBe('river');
+});

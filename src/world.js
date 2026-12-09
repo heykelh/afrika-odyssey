@@ -44,6 +44,11 @@ statue(c,x,g){const hl=fd('#86a04c'),hd=fd('#5f7a36'),hr=fd('#a39070'),st=fd('#e
   R(c,x+80,g-72,40,12,st);R(c,x+80,g-62,40,2,sd);R(c,x+80,g-72,40,1,fd('#fff6e0'));
   c.drawImage(renaissanceCanvas(),x+58,g-72-156,84,156);},
 arch22(c,x,g){const s=fd('#f0eadc'),d=fd('#c9b48c');R(c,x,g-80,22,80,s);R(c,x+88,g-80,22,80,s);R(c,x-6,g-100,122,22,s);P(c,[x+40,g-100,x+70,g-100,x+70,g-118,x+40,g-118],d);R(c,x+48,g-126,14,8,s);for(let i=0;i<6;i++)R(c,x+2+i*18,g-94,8,10,fd('#7aa3c6'));},
+// Saint-Louis du Sénégal : façades coloniales colorées, balcons en fer forgé, volets, toits de tuiles (île classée UNESCO)
+stlouis(c,x,g){const cols=['#e9a23b','#d9667a','#f2d16b','#7cb8d8','#c8643c','#e8c49a'],sh=['#2a7a5a','#1d5f8c','#2a7a5a','#8c3a2a','#1d5f8c','#2a7a5a'];
+  for(let i=0;i<6;i++){const xx=x+i*31,h=36+((i*7)%3)*6,w=30,col=fd(cols[i]);R(c,xx,g-h,w,h,col);R(c,xx,g-h,w,2,fd(shade(cols[i],.2)));R(c,xx-1,g-h-4,w+2,4,fd('#a8452a'));R(c,xx,g-h-5,w,1,fd('#c8603a'));
+    for(const fy of [g-h+6,g-h+20]){if(fy>g-10)continue;for(let k=0;k<3;k++){R(c,xx+3+k*9,fy,6,8,fd('#3a2a20'));R(c,xx+2+k*9,fy,2,8,fd(sh[i]));R(c,xx+7+k*9,fy,2,8,fd(sh[i]));}}
+    R(c,xx+1,g-h+16,w-2,1,fd('#2a2a2a'));for(let k=0;k<w-2;k+=3)R(c,xx+1+k,g-h+16,1,3,fd('#2a2a2a'));R(c,xx+11,g-10,8,10,fd('#5a3a20'));}},
 pirogue(c,x,g){R(c,x-10,g-14,170,14,fd('#3d8fbf',.2));for(let i=0;i<3;i++){const xx=x+i*55;P(c,[xx,g-16,xx+44,g-16,xx+38,g-8,xx+6,g-8],fd(['#e63946','#ffb703','#2a9d8f'][i]));R(c,xx+4,g-17,36,2,fd(['#ffb703','#2a9d8f','#e63946'][i]));}},
 fort(c,x,g){const s=fd('#f2efe6'),d=fd('#c9c2b0');R(c,x,g-50,140,50,s);for(let i=0;i<14;i++)R(c,x+i*10,g-56,6,6,s);R(c,x+100,g-80,30,80,s);for(let i=0;i<3;i++)R(c,x+100+i*11,g-86,6,6,s);R(c,x+20,g-26,18,26,fd('#5a4a3a'));windows(c,x+50,g-42,40,20,d,10,10);R(c,x+113,g-110,2,26,fd('#555'));P(c,[x+115,g-110,x+130,g-105,x+115,g-100],fd('#c0392b'));},
 island(c,x,g){E(c,x+80,g-6,90,16,fd('#c9a96a'),Math.PI,0);for(let i=0;i<4;i++)palm(c,x+30+i*35,g-12,.9+hsh(i)*.3,fd('#2e7d32'),fd('#7a5a3a'),i%2?.2:-.2);},
@@ -168,12 +173,20 @@ function drawBunting(c,co,cam,t){
 }
 function drawPole(c,co,x,t){R(c,x,GY-90,2.5,90,'#ddd');C(c,x+1.2,GY-91,2,'#d4af37');const fw=40,fh=26;
   for(let k=0;k<fw;k+=2){const dy=Math.sin(t*5+k*.18)*2.2*(k/fw);c.save();c.beginPath();c.rect(x+2.5+k,GY-88+dy,2.2,fh);c.clip();drawFlag(c,co.c,x+2.5,GY-88+dy,fw,fh);c.restore();}}
+const GTILE={city:'pave',souk:'pave',medina:'pave',desert:'sand',beach:'sand',island:'sand',oasis:'sand',mountain:'stone',highland:'grass',river:'grass',wetland:'grass',lake:'grass',savanna:'grass',forest:'grass',falls:'grass',village:'grass'};
 function drawGround(c,co,cam,pits){
-  const g=co.gr;R(c,0,GY,W,HH-GY,g);R(c,0,GY,W,3,shade(g,.25));R(c,0,GY+3,W,2,shade(g,-.12));
-  c.fillStyle=shade(g,-.18);const sp=23,off=cam;const i0=Math.floor(off/sp);
-  for(let i=i0;i<i0+24;i++){const x=i*sp-off;c.fillRect(x+hsh(i)*10,GY+10+hsh(i+1)*30,2+hsh(i+2)*4,2);}
-  c.fillStyle=shade(g,.12);for(let i=i0;i<i0+24;i++){const x=i*sp-off;c.fillRect(x+hsh(i+5)*14,GY+20+hsh(i+6)*22,3,1);}
-  for(const p of pits){const x=p.x-cam;if(x>W||x+p.w<0)continue;const gg=c.createLinearGradient(0,GY,0,HH);gg.addColorStop(0,'#1a1410');gg.addColorStop(1,'#000');c.fillStyle=gg;c.fillRect(x,GY,p.w,HH-GY);R(c,x-2,GY,2,HH-GY,shade(g,-.3));R(c,x+p.w,GY,2,HH-GY,shade(g,-.3));}
+  const g=co.gr||'#9a7a4a',kind=GTILE[co.t]||'grass',T=16,off=((cam%T)+T)%T,i0=Math.floor(cam/T),hi=shade(g,.22),lo=shade(g,-.2),lo2=shade(g,-.32);
+  R(c,0,GY,W,HH-GY,g);
+  for(let k=-1;k<=W/T+1;k++){const x=Math.round(k*T-off),n=i0+k;
+    if(kind==='grass'){const top=shade(co.t==='savanna'||co.t==='village'?'#b8a040':'#3ca83c',0),topD=shade(top,-.25),topL=shade(top,.25);
+      R(c,x,GY,T,5,top);R(c,x,GY,T,1,topL);for(let q=0;q<T;q+=4)R(c,x+q+1,GY+5,2,1,topD);R(c,x,GY+5,T,1,topD);
+      for(let r=0;r<3;r++){const y=GY+7+r*13,o=r%2?T/2:0;R(c,x+o,y,1,12,lo);R(c,x+o+1,y,1,12,hi);R(c,x,y+12,T,1,lo);if((n+r)%3===0){R(c,x+5,y+4,3,2,lo2);R(c,x+5,y+4,3,1,hi);}}}
+    else if(kind==='sand'){R(c,x,GY,T,2,hi);R(c,x,GY+2,T,1,shade(g,.08));
+      for(let r=0;r<4;r++){const y=GY+8+r*10,o=(r%2)*8;for(let q=0;q<T;q+=8){R(c,x+q+o-4,y,4,1,lo);R(c,x+q+o,y-1,4,1,lo);R(c,x+q+o-4,y+1,4,1,hi);}}}
+    else if(kind==='pave'){R(c,x,GY,T,4,shade(g,.3));R(c,x,GY+4,T,1,lo2);
+      for(let r=0;r<4;r++){const y=GY+5+r*10,o=r%2?T/2:0;R(c,x+o,y,1,10,lo);R(c,x+o+1,y,1,10,hi);R(c,x,y+9,T,1,lo);R(c,x,y,T,1,hi);}}
+    else{R(c,x,GY,T,3,hi);for(let r=0;r<3;r++){const y=GY+3+r*14,o=r%2?T/2:0;R(c,x+o,y,T,1,hi);R(c,x+o,y+13,T,1,lo2);R(c,x+o,y,1,14,hi);R(c,x+o+T-1,y,1,14,lo2);R(c,x+o+4,y+5,4,3,lo);}}}
+  for(const p of pits){const x=p.x-cam;if(x>W||x+p.w<0)continue;R(c,x,GY,p.w,HH-GY,'#0c0806');R(c,x-2,GY,2,HH-GY,lo2);R(c,x+p.w,GY,2,HH-GY,lo2);}
 }
 // ---------- obstacles & objets ----------
 function drawObstacle(c,o,x,t){

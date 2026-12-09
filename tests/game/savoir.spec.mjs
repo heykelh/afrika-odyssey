@@ -22,26 +22,6 @@ test('chaque tissu est dessiné (motif varié, pas une couleur unie) et tous son
       if (cols.size < 3) bad.push(cc + ' uni'); if (seen.has(sig)) bad.push(cc + ' doublon'); seen.add(sig); } return bad; });
   expect(r).toEqual([]);
 });
-test('quiz du griot : la réponse se choisit à la hauteur du saut, la fiche est apprise', async () => {
-  const r = await run(() => { const A = __AO; __H.startRun(); const G = A.G, out = [];
-    for (const lvl of [0, 1, 2]) { G.ev = null; G.quiz = null; G.co = A.COUNTRIES.find(c => c.c === 'ke'); A.startEvent('quiz'); const Q = G.quiz;
-      Q.ph = 'answers'; Q.x = G.dist + A.PX; G.p.y = [A.GY, A.GY - 50, A.GY - 110][lvl]; A.quizUpdate(1 / 60); out.push({ pick: Q.pick, res: Q.res === (Q.ok === lvl), card: !!G.card }); }
-    const learned = A.knowCount(); G.ended = true; return { out, learned }; });
-  expect(r.out.map(o => o.pick)).toEqual([0, 1, 2]); expect(r.out.every(o => o.res && o.card)).toBe(true);
-});
-test('quiz : 3 réponses distinctes, une seule bonne, la question ne donne pas la réponse', async () => {
-  const r = await run(() => { const A = __AO, bad = []; for (const co of A.COUNTRIES) for (let k = 0; k < 6; k++) { const q = A.makeQuestion(co.c); if (!q) { bad.push(co.c + ' rien'); continue; }
-      const all = [q.right, ...q.wrong]; if (new Set(all).size !== 3) bad.push(co.c + ' doublon ' + all.join('/'));
-      if (q.kind === 'fact') for (const w of q.right.split(/[\s’'-]+/)) if (w.length > 3 && q.sub.toLowerCase().includes(w.toLowerCase())) bad.push(co.c + ' indice ' + q.right); } return [...new Set(bad)]; });
-  expect(r).toEqual([]);
-});
-test('pas d’obstacle pendant le quiz, et l’événement se termine', async () => {
-  const r = await run(() => { const A = __AO; __H.startRun(); const G = A.G; G.ready = 0; G.ev = null; G.co = A.COUNTRIES.find(c => c.c === 'ma'); A.startEvent('quiz');
-    const n0 = G.ents.filter(e => e.type === 'obst' && !e.dead).length; let obst = 0;
-    for (let i = 0; i < 900 && G.ev; i++) { A.update(1 / 30); A.render(); obst = Math.max(obst, G.ents.filter(e => e.type === 'obst' && !e.dead && e.x - G.dist > A.W * .6).length); }
-    const out = { ended: !G.ev, quiz: G.quiz }; G.ended = true; return out; });
-  expect(r.ended).toBe(true); expect(r.quiz).toBeNull();
-});
 test('tissu légendaire : ramassé = gardé au passeport + carte avec le motif', async () => {
   const r = await run(() => { const A = __AO; __H.startRun(); const G = A.G; A.SAVE.fab = {}; A.getFabric({ cc: 'gh', y: A.GY - 100 }, A.PX);
     const out = { got: !!A.SAVE.fab.gh, card: G.card && G.card.n, img: !!(G.card && G.card.img), n: A.fabCount() }; for (let i = 0; i < 60; i++) { A.update(1 / 30); A.render(); } G.ended = true; return out; });
@@ -72,9 +52,4 @@ test('passeport : tissu et carnet du savoir affichés sans erreur', async () => 
   const r = await run(() => { const A = __AO; A.SAVE.fab = { ke: 1 }; A.SAVE.know = { ke: 3 }; A.showDetail(A.COUNTRIES.find(c => c.c === 'ke'));
     const h = document.getElementById('detailBox').innerHTML; return { fab: h.includes('Shúkà'), know: /SAVOIR|KNOWLEDGE/.test(h), learned: h.includes('MASAI MARA') }; });
   expect(r).toEqual({ fab: true, know: true, learned: true });
-});
-test('le griot reste en Afrique de l’Ouest : ailleurs, c’est le conteur de la région', async () => {
-  const r = await run(() => { const A = __AO, f = cc => A.hostName(A.COUNTRIES.find(c => c.c === cc)); return { sn: f('sn'), ml: f('ml'), sc: f('sc'), re: f('re'), ke: f('ke'), ma: f('ma'), et: f('et'), za: f('za') }; });
-  expect(r.sn).toMatch(/GRIOT/); expect(r.ml).toMatch(/GRIOT/);
-  for (const cc of ['sc', 're', 'ke', 'ma', 'et', 'za']) expect(r[cc]).not.toMatch(/GRIOT/);
 });

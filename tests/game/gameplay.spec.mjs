@@ -28,16 +28,31 @@ test('glissade sous les obstacles', async () => {
   const r = await run(() => { const A = __AO, G = A.G, p = G.p; A.paused = true; for (let i = 0; i < 60 && !p.ground; i++) A.update(1 / 30); A.INPUT.down = true; A.update(1 / 30); const s = p.slide; A.paused = false; return s > 0; });
   expect(r).toBe(true);
 });
-test('un obstacle percuté retire une vie, puis invincibilité temporaire', async () => {
-  const r = await run(() => { const A = __AO, G = A.G; G.lives = 3; G.p.inv = 0; G.pw = {}; A.hurt(); const l1 = G.lives, inv = G.p.inv; A.hurt(); return { l1, inv: inv > 0, l2: G.lives }; });
-  expect(r).toEqual({ l1: 2, inv: true, l2: 2 });
+test('touché quand il est petit : une vie en moins et écran noir, puis il repart au même endroit', async () => {
+  const r = await run(() => { __H.startRun(); const A = __AO, G = A.G; G.lives = 3; G.p.inv = 0; G.p.form = 0; G.pw = {}; A.hurt(); const l1 = G.lives, dying = !!G.dying; A.hurt();
+    const l2 = G.lives; let black = false; for (let i = 0; i < 200 && G.dying; i++) { A.update(1 / 30); A.render(); if (G.dying && G.dying.ph === 'black') black = true; }
+    return { l1, dying, l2, black, back: !G.dying && !G.ended, inv: G.p.inv > 0 }; });
+  expect(r).toEqual({ l1: 2, dying: true, l2: 2, black: true, back: true, inv: true });
+});
+test('touché quand il est grand (pain de singe) : il redevient petit, sans perdre de vie', async () => {
+  const r = await run(() => { __H.startRun(); const A = __AO, G = A.G; G.lives = 3; G.p.inv = 0; G.pw = {}; A.formUp('baobab', 100, 100); const f1 = G.p.form; A.hurt(); return { f1, f2: G.p.form, lives: G.lives, dying: !!G.dying, inv: G.p.inv > 0 }; });
+  expect(r).toEqual({ f1: 1, f2: 0, lives: 3, dying: false, inv: true });
+});
+test('pili-pili : le héros lance des piments qui détruisent les obstacles', async () => {
+  const r = await run(() => { __H.startRun(); const A = __AO, G = A.G; G.ready = 0; G.dying = null; A.formUp('pili', 100, 100); G.ents = [{ type: 'obst', k: 'rock', x: G.dist + A.PX + 90, y: A.GY, w: 14, h: 14 }];
+    let shots = 0; for (let i = 0; i < 60; i++) { A.fireUpdate(1 / 30); shots = Math.max(shots, (G.fire || []).length); } return { form: G.p.form, shots, dead: G.ents[0].dead === true }; });
+  expect(r.form).toBe(2); expect(r.shots).toBeGreaterThan(0); expect(r.dead).toBe(true);
+});
+test('chute dans un trou = vie perdue (comme dans Mario)', async () => {
+  const r = await run(() => { __H.startRun(); const A = __AO, G = A.G; G.ready = 0; G.lives = 3; G.pw = {}; G.p.form = 1; A.loseLife('pit'); return { lives: G.lives, dying: !!G.dying, form: G.p.form }; });
+  expect(r).toEqual({ lives: 2, dying: true, form: 0 });
 });
 test('le bouclier absorbe un coup', async () => {
-  const r = await run(() => { const A = __AO, G = A.G; G.lives = 3; G.p.inv = 0; G.pw.shield = 1; A.hurt(); return { lives: G.lives, shield: G.pw.shield }; });
+  const r = await run(() => { __H.startRun(); const A = __AO, G = A.G; G.lives = 3; G.p.inv = 0; G.pw.shield = 1; A.hurt(); return { lives: G.lives, shield: G.pw.shield }; });
   expect(r).toEqual({ lives: 3, shield: 0 });
 });
 test('plus de vies = fin de partie et écran des résultats', async () => {
-  const r = await run(() => { const A = __AO, G = A.G; G.lives = 1; G.p.inv = 0; G.pw = {}; A.hurt(); return { ended: G.ended, best: A.SAVE.best >= 0 }; });
+  const r = await run(() => { __H.startRun(); const A = __AO, G = A.G; G.lives = 1; G.p.inv = 0; G.p.form = 0; G.pw = {}; A.hurt(); for (let i = 0; i < 120 && !G.ended; i++) A.update(1 / 30); return { ended: G.ended, best: A.SAVE.best >= 0 }; });
   expect(r.ended).toBe(true);
 });
 test('cauris : +1, 10 points, compteur total qui ne repart pas à 0', async () => {
@@ -110,4 +125,24 @@ test('anglais : interface traduite', async ({ browser }, ti) => {
   const p2 = await boot(browser, ti, { lang: 'en' });
   const t = await p2.evaluate(() => document.getElementById('playBtn').textContent);
   await guard(p2); await p2.context().close(); expect(t).toMatch(/PLAY/);
+});
+test('jarre mystère : 1re = pain de singe (grandir), 2e = pili-pili (feu), l’objet vient vers le héros', async () => {
+  const r = await run(() => { __H.startRun(); const A = __AO, G = A.G; G.ready = 0; G.dying = null; G.p.form = 0; G.ents = []; const out = [];
+    for (let k = 0; k < 2; k++) { A.jarSpawn(); const j = G.ents.find(e => e.type === 'jar' && !e.dead); j.x = G.dist + A.PX; j.y = G.p.y - 20; for (let i = 0; i < 90; i++) { A.update(1 / 30); } out.push(G.p.form); G.ents = []; }
+    return out; });
+  expect(r).toEqual([1, 2]);
+});
+test('jarres : il en apparaît régulièrement pendant la course', async () => {
+  const r = await run(() => { __H.startRun(); const A = __AO, G = A.G; let n = 0; const seen = new Set(); __H.sim(40, { god: true, nopow: false }); return G.jarNext > 20; });
+  expect(r).toBe(true);
+});
+test('trou : le héros tombe vraiment dedans (pas de petit saut)', async () => {
+  const r = await run(() => { __H.startRun(); const A = __AO, G = A.G; G.ready = 0; G.lives = 3; A.loseLife('pit'); const vy = G.p.vy, y0 = G.p.y; for (let i = 0; i < 20; i++) A.update(1 / 30); return { vy, down: G.p.y > y0 + 20 }; });
+  expect(r.vy).toBeGreaterThanOrEqual(0); expect(r.down).toBe(true);
+});
+test('boss en haute définition : ombrés, contour, et le gorille ressemble à un gorille (dos argenté)', async () => {
+  const r = await run(() => { const A = __AO, out = {}; for (const k of ['gorilla', 'lion', 'hippo', 'croc', 'buffalo', 'elephant', 'camel', 'ostrich', 'sphinx', 'vulture', 'scorpion', 'crab']) { const c = A.bossPx(k, 0), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, cols = new Set(); for (let i = 0; i < d.length; i += 4) if (d[i + 3]) cols.add(d.slice(i, i + 3).join()); out[k] = { hd: c.hd, cols: cols.size }; }
+    const g = A.bossPx('gorilla', 0), gd = g.getContext('2d').getImageData(0, 0, g.width, g.height).data; let silver = 0; for (let i = 0; i < gd.length; i += 4) if (gd[i + 3] && gd[i] > 120 && Math.abs(gd[i] - gd[i + 2]) < 20) silver++; out.silver = silver; return out; });
+  for (const k of Object.keys(r).filter(k => k !== 'silver')) { expect(r[k].hd).toBe(2); expect(r[k].cols).toBeGreaterThan(8); }
+  expect(r.silver).toBeGreaterThan(30);
 });

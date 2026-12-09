@@ -12,7 +12,7 @@ Langue par défaut de la fiche : **français (France) – fr-FR**. Ajoute aussi 
 | Catégorie | Jeux › Arcade *(ou Aventure)* |
 | Tags conseillés | Course sans fin, Rétro, Pixel art, Plateforme, Éducatif |
 | Gratuit / payant | **Gratuit** (avec achats intégrés) |
-| Annonces | **Non, l'application ne contient pas d'annonces** |
+| Annonces | **Oui, l'application contient des annonces** (Google AdMob : vidéo récompensée au choix, interstitiel rare ; aucune pub avec le Passeport Premium) |
 | Achats intégrés | **Oui** : un seul produit, le Passeport Premium (achat unique) |
 | E-mail de contact | *ton adresse* (obligatoire, visible publiquement) |
 | Politique de confidentialité | `https://afrika-odyssey.vercel.app/privacy.html` |

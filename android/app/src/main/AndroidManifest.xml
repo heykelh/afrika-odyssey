@@ -31,9 +31,11 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
+        <!-- AdMob : identifiant d'APPLICATION (pas de bloc). Valeur de TEST de Google : à remplacer par le tien avant la prod (voir docs/PUBLIER-PLAY-STORE.md). -->
+        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713" />
     </application>
 
-    <!-- Aucune permission : le jeu fonctionne entièrement hors ligne. -->
+    <!-- Le jeu marche hors ligne. Internet ne sert qu'aux achats Google Play et aux pubs (ajoutés par leurs bibliothèques). -->
     <!-- Rappel du soir (opt-in) : notification locale, sans alarme exacte (permission restreinte par Google Play) -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" />

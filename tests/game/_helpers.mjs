@@ -9,7 +9,7 @@ const PAGE_LIB = `
   window.__H={
     reseed(n){s=n>>>0;},
     ready(){const A=__AO;return !!(A&&A.COUNTRIES&&A.COUNTRIES.length>70);},
-    startRun(){const A=__AO;A.SAVE.tutoRun=1;A.SAVE.tutoAdv=1;if(A.G)A.G.ended=true;A.startGame();A.G.ready=0;return true;},
+    startRun(){const A=__AO;A.SAVE.tutoRun=1;A.SAVE.tutoAdv=1;if(A.G)A.G.ended=true;A.startGame();A.G.ready=0;A.G.dying=null;return true;},
     startAdv(){const A=__AO;A.SAVE.tutoAdv=1;if(A.G)A.G.ended=true;A.startAdv();return true;},
     // invariants du jeu : rien d'infini ni de NaN, compteurs dans leurs bornes
     check(){const G=__AO.G,bad=[];if(!G)return ['pas de partie'];
@@ -21,7 +21,7 @@ const PAGE_LIB = `
       return bad;},
     // simulation accélérée : la vraie boucle est mise en pause, on appelle update() nous-mêmes
     sim(sec,o={}){const A=__AO,dt=1/30,n=Math.round(sec/dt);let G=A.G;const was=A.paused;A.paused=true;const st={steps:0,jumps:0,bad:[],countries:new Set()};
-      for(let i=0;i<n;i++){G=A.G;if(!G||G.ended)break;if(o.god){G.lives=9;}if(o.nopow){G.ents=G.ents.filter(e=>e.type!=='pow');G.cmile=1e9;G.nextEv=G.t+99;G.ev=null;G.rb=null;}
+      for(let i=0;i<n;i++){G=A.G;if(!G||G.ended)break;if(o.god){G.lives=9;if(G.dying){G.dying=null;A.respawn(false);}}if(o.nopow){G.ents=G.ents.filter(e=>e.type!=='pow');G.cmile=1e9;G.nextEv=G.t+99;G.ev=null;G.rb=null;}
         if(o.bot==='smart'&&G.mode!=='adv'){const p=G.p;for(const e of G.ents){if(e.dead)continue;const sx=e.x-G.dist;if((e.type==='obst'||e.type==='bird')&&sx>A.PX+8&&sx<A.PX+62&&p.ground){A.INPUT.jump=true;st.jumps++;break;}}}
         else if(o.bot==='random'){const r=Math.random();if(r<.04)A.INPUT.jump=true;else if(r<.06)A.INPUT.down=true;if(G.mode==='adv'){A.INPUT.right=Math.random()<.85;A.INPUT.left=!A.INPUT.right&&Math.random()<.3;A.INPUT.run=Math.random()<.5;A.INPUT.jumpHeld=Math.random()<.5;}}
         else if(o.bot==='adv'){A.INPUT.right=true;A.INPUT.run=true;if(Math.random()<.08){A.INPUT.jump=true;A.INPUT.jumpHeld=true;}}

@@ -126,3 +126,6 @@ Object.assign(UI_EN,{'LE GRIOT T’INTERROGE !':'THE GRIOT QUIZZES YOU!','TISSU 
  '??? FLOTTE TRÈS HAUT DANS LE CIEL DE CE PAYS : DOUBLE SAUT !':'??? IT FLOATS HIGH IN THIS COUNTRY’S SKY: DOUBLE JUMP!','Réponds au griot pour débloquer cette fiche.':'Answer the griot to unlock this card.','OOH-HO !':'OOH-HO!'});
 UI_RX.push([/^CARNET DU SAVOIR \((\d+)\/(\d+)\)$/,m=>'BOOK OF KNOWLEDGE ('+m[1]+'/'+m[2]+')'],[/^LE MASQUE (.+)$/,m=>'THE '+m[1]+' MASK']);
 UI_RX.push([/^(.+) T’INTERROGE !$/,m=>{const h=Object.values(HOSTS).find(v=>v[0]===m[1]);return (h?h[1]:m[1])+' QUIZZES YOU!';}]);
+Object.assign(UI_EN,{'Pain de singe':'Baobab fruit','Pili-pili':'Pili-pili','Calebasse : +1 vie':'Calabash: +1 life','Invincible':'Invincible','PAIN DE SINGE : TU GRANDIS !':'BAOBAB FRUIT: YOU GROW!','PILI-PILI : LANCE LE FEU !':'PILI-PILI: THROW FIRE!','CALEBASSE : +1 VIE !':'CALABASH: +1 LIFE!','INVINCIBLE : FONCE !':'INVINCIBLE: GO!','AÏE ! TU RAPETISSES':'OUCH! YOU SHRINK'});
+Object.assign(UI_EN,{'PLUS DE VIE !':'NO LIVES LEFT!','▶ REGARDER UNE PUB : +1 VIE':'▶ WATCH AN AD: +1 LIFE','NON MERCI':'NO THANKS','TOUS LES PAYS SONT OUVERTS !':'ALL COUNTRIES UNLOCKED!','CODE INCONNU':'UNKNOWN CODE'});
+Object.assign(UI_EN,{'Plus aucune publicité':'No more ads'});

@@ -9,7 +9,7 @@ const STYLES={
  // Nabeul : rues de potiers, plats peints accrochés aux murs, jarres empilées
  nabeul:{walls:['#f3e7d2','#ffffff','#ead7b6','#f6ecdc'],door:'#1f8a70',win:'#2a6fb0',plates:1,jars:1,awning:['#c0392b','#f8f0e0'],studs:1,h0:36,hv:34,sp:50,props:['jars','plates','orange']},
  // oued : pas de façades, roseaux et eucalyptus au premier plan
- oued:{far:['hills','water'],props:['reeds','eucalyptus']},
+ oued:{far:['hills'],props:['reeds','eucalyptus']},
  // Hammamet : médina blanche aux portes bleues, jasmin, remparts au bord de mer
  hammamet:{far:['sea'],walls:['#ffffff','#f7f1e4'],door:'#1d5fb4',win:'#1d5fb4',flowers:.35,jasmine:1,studs:1,mash:1,h0:28,hv:26,sp:46,rampart:1,props:['planters','jasmine','cat']},
  // Yasmine : marina, façades claires, voiliers, parasols
@@ -92,8 +92,8 @@ Object.assign(MON,{
    R(c,x+90,g-120,28,80,wh);R(c,x+90,g-120,28,3,fd('#d8d4c4'));P(c,[x+88,g-120,x+104,g-140,x+120,g-120],gr);R(c,x+103,g-148,2,9,fd('#d4af37'));C(c,x+104,g-149,2,fd('#d4af37'));
    for(let k=0;k<3;k++){R(c,x+96,g-110+k*22,6,10,fd('#2a2a2a'));C(c,x+99,g-110+k*22,3,fd('#2a2a2a'));R(c,x+107,g-110+k*22,6,10,fd('#2a2a2a'));C(c,x+110,g-110+k*22,3,fd('#2a2a2a'));}
    for(let k=0;k<28;k+=4)R(c,x+90+k,g-86,2,3,gr);},
- // l'oued et son vieux pont de pierre
- oued(c,x,g){R(c,x-20,g-14,200,14,fd('#3a8ab0'));for(let k=0;k<10;k++)R(c,x-14+k*20,g-9+(k%2)*3,10,1,fd('#bfe8fc'));
+ // l'oued Souhil et son vieux pont de pierre : un lit À SEC, sable et galets (l'eau ne passe qu'après les grosses pluies)
+ oued(c,x,g){R(c,x-20,g-14,200,14,fd('#d8c090'));R(c,x-20,g-14,200,2,fd('#c0a070'));for(let k=0;k<24;k++){const gx=x-16+((k*37)%196),gy=g-11+((k*13)%9);R(c,gx,gy,3,2,fd(k%3?'#a89878':'#bcb0a0'));R(c,gx,gy,3,1,fd('#d8d0c0'));}for(let k=0;k<8;k++)R(c,x-10+k*24,g-6+(k%2)*2,12,1,fd('#c8ac78'));
    R(c,x,g-46,160,12,fd('#c8b090'));for(let k=0;k<4;k++){R(c,x+4+k*40,g-34,10,34,fd('#b09878'));c.fillStyle=fd('#2a5a70');c.beginPath();c.arc(x+34+k*40,g-14,16,Math.PI,0);c.fill();}
    R(c,x,g-50,160,4,fd('#a08868'));for(let k=0;k<160;k+=10)R(c,x+k,g-54,2,4,fd('#a08868'));
    for(let k=0;k<3;k++){const ex=x+20+k*60;R(c,ex,g-90,3,40,fd('#d8d0c0'));E(c,ex+1,g-96,12,9,fd('#2f8a44'));E(c,ex-6,g-90,7,5,fd('#3a9a4a'));}},

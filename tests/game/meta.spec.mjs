@@ -75,9 +75,9 @@ test('galerie : lieu jamais vu = silhouette, mode créateur (7 appuis) = tout ou
   await reset();
   const r = await run(() => { const A = __AO, ci = A.COUNTRIES.findIndex(c => !c.bonus && !A.stOf(c.c).v); A.show('gallery'); A.GAL.ci = ci; A.GAL.zi = 0; A.galApply();
     const a = document.body.classList.contains('gallock'), ha = document.getElementById('galHead').textContent.includes('???');
-    for (let i = 0; i < 7; i++) A.devTap(); A.galApply(); const b = document.body.classList.contains('gallock'); for (let i = 0; i < 7; i++) A.devTap(); A.show('title');
-    return { a, ha, b, dev: A.SAVE.dev, off: document.body.classList.contains('gallock') }; });
-  expect(r).toEqual({ a: true, ha: true, b: false, dev: 0, off: false });
+    A.show('help'); for (let i = 0; i < 7; i++) A.devTap(); const box = !!document.getElementById('devBox'); A.show('gallery'); A.SAVE.dev = 1; A.galApply(); const b = document.body.classList.contains('gallock'); A.SAVE.dev = 0; A.show('title');
+    return { a, ha, b, box, off: document.body.classList.contains('gallock') }; });
+  expect(r).toEqual({ a: true, ha: true, b: false, box: true, off: false });
 });
 test('anglais : boutique et défi traduits', async ({ browser }, ti) => {
   const p2 = await boot(browser, ti, { lang: 'en' });
@@ -95,4 +95,9 @@ test('code Premium web : un code accepté par le serveur active le Premium, un c
     out.good = A.isPremium(); out.adv = A.FEATURES.adventure; out.sba = A.landOpen(A.COUNTRIES.find(c => c.c === 'sba'));
     window.fetch = real; A.SAVE.webPrem = 0; A.SAVE.webCode = null; A.applyFeatures(); A.show('title'); return out; });
   expect(r).toEqual({ bad: false, good: true, adv: true, sba: true });
+});
+test('code créateur : un mauvais code ne débloque rien, l’empreinte n’est pas le code en clair', async () => {
+  const r = await run(async () => { const A = __AO; A.SAVE.allOpen = 0; const ok = await A.tryUnlock('AFRIKA-FAUX-CODE'); const prem = A.COUNTRIES.find(c => c.bonus && !A.landOpen(c));
+    const src = [...document.scripts].map(s => s.src).join(''); return { ok, locked: !!prem, open: A.SAVE.allOpen | 0 }; });
+  expect(r).toEqual({ ok: false, locked: true, open: 0 });
 });

@@ -101,7 +101,7 @@ async function suite(bName, launcher, ctxOpts) {
 
     await test(`${P} tous les bonus (dont MAMA AFRIKA) + paliers de cauris`, async () => {
       const r = await ev(async () => {
-        const A = __AO, G = A.G; G.lives = 9; const out = [];
+        const A = __AO, G = A.G; G.lives = 9; if (G.dying) { G.dying = null; A.respawn(false); } const out = [];
         for (const k of ['magnet', 'shield', 'x2', 'slow', 'heart', 'fever', 'wings', 'giant', 'speed', 'afrika']) { A.getPow(k, 100, 100); out.push(k); await new Promise(r => setTimeout(r, 120)); }
         const star = !!A.AU.star; G.pw.afrika = .05; await new Promise(r => setTimeout(r, 400));
         G.cauris = 499; A.getCoin(100, 100); const c500 = G.cmile;

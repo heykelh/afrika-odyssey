@@ -33,7 +33,7 @@ function rideFor(sc,co){if(!sc||!co||co.c==='sol')return null;
 function rideImg(k,fr){return MOB[k]?mobCanvas(k,fr):bossImg({src:k},fr);}
 // hauteur du dos (px natifs, à l'échelle) à la colonne où s'assoit le héros
 const SEATC=new Map();
-function rideSeat(k){if(SEATC.has(k))return SEATC.get(k);const r=RIDE[k],im=rideImg(k,0),w=im.width,h=im.height;let top=Math.round(h*.35);
+function rideSeat(k){if(SEATC.has(k))return SEATC.get(k);const r0=RIDE[k],im=rideImg(k,0),r={...r0,s:r0.s/(im.hd||1)},w=im.width,h=im.height;let top=Math.round(h*.35);
   try{const d=im.getContext('2d').getImageData(0,0,w,h).data,col=Math.round((1-r.seat)*(w-1));for(let y=0;y<h;y++){let hit=0;for(let dx=-1;dx<=1;dx++){const x=clamp(col+dx,0,w-1);if(d[(y*w+x)*4+3])hit=1;}if(hit){top=y;break;}}}catch(e){}
   const v={x:r.seat*w*r.s,y:(h-top)*r.s};SEATC.set(k,v);return v;}
 
@@ -65,7 +65,7 @@ function rideOutUpdate(dt){const o=G.rideOut;if(!o)return;o.t+=dt;
   if(o.gag==='chase'){o.x+=(o.t<1.4?30:-260)*dt;}else if(o.gag==='sit'||o.gag==='hide'){o.x-=G.v*dt;}else o.x-=G.v*.6*dt;
   if(o.t>3||o.x<-80)G.rideOut=null;}
 function rideDraw(t){
-  const draw=(k,x,lift,sit,flipY)=>{const r=RIDE[k],fr=sit?0:Math.floor(t*10)%2,im=rideImg(k,fr),w=Math.round(im.width*r.s),h=Math.round(im.height*r.s*(sit?.85:1)),st=rideSeat(k);
+  const draw=(k,x,lift,sit,flipY)=>{const fr=sit?0:Math.floor(t*10)%2,im=rideImg(k,fr),r={...RIDE[k],s:RIDE[k].s/(im.hd||1)},w=Math.round(im.width*r.s),h=Math.round(im.height*r.s*(sit?.85:1)),st=rideSeat(k);
     ctx.save();ctx.translate(Math.round(x*RS-st.x+w),Math.round(GY*RS)+1-lift);ctx.scale(-1,1);
     ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(4,0,w-8,2);ctx.drawImage(im,0,-h,w,h);ctx.restore();};
   if(G.rideOut){const o=G.rideOut;if(o.gag==='hide'){draw(o.k,o.x,-6,1);}else draw(o.k,o.x,0,o.gag==='sit');}

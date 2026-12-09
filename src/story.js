@@ -51,7 +51,7 @@ ne:{it:[['🦒','Girafe de Kouré'],['✴️','Croix d’Agadez'],['🗡️','Ta
 sn:{it:[['🥁','Sabar'],['🐟','Thiéboudienne'],['🚣','Pirogue peinte']],ch:[
  ['city','Dakar',[['statue','Monument de la Renaissance africaine']],'Dakar ! Le Monument de la Renaissance domine la ville. Les sabars résonnent : nanga def ?'],
  ['island','Gorée',[['gate','Maison des Esclaves'],['goree','Maisons de Gorée']],'Gorée et la Maison des Esclaves, lieu de mémoire. Fatou t’invite à manger un thiéboudienne.'],
- ['beach','Saint-Louis',[['bridge','Pont Faidherbe'],['pirogue','Guet Ndar']],'Saint-Louis et le pont Faidherbe. Les pirogues peintes partent en mer.'],
+ ['beach','Saint-Louis',[['stlouis','Île de Saint-Louis'],['bridge','Pont Faidherbe'],['pirogue','Guet Ndar']],'Saint-Louis, ses maisons coloniales colorées et le pont Faidherbe. Les pirogues peintes partent en mer.'],
  ['savanna','Lac Rose',[['pinklake','Lac Rose']],'Le lac Rose, rose bonbon grâce à une algue. Teranga !','s']]},
 gm:{it:[['🎶','Kora'],['🥜','Arachides grillées'],['🏝️','Île Kunta Kinteh']],ch:[
  ['city','Banjul',[['arch22','Arch 22']],'Banjul et l’Arch 22. Sous l’arche, un jali joue de la kora.'],
