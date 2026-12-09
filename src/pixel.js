@@ -18,9 +18,10 @@ const hilite=h=>{const n=parseInt(h.slice(1),16),l=(n>>16)+(n>>8&255)+(n&255);re
 // le héros est dessiné dans heropx.js (style SNES)
 // icônes : un émoji réduit à quelques pixels, palette NES, contour noir
 const ICO=new Map();
-// icônes pixel des nouveaux objets : pain de singe (fruit du baobab), pili-pili, calebasse
-const PXOBJ={BAO:{p:{g:'#5c7a2c',G:'#8cac48',b:'#4a3018',l:'#c8d888'},r:["......bb....",".....b......","....gGGg....","...gGlGGg...","...gGGGGg...","..gGGlGGGg..","..gGGGGGGg..","..gGGGGlGg..","..gGGGGGGg..","...gGGGGg...","...gGGGGg...","....gggg...."]},
- PIL:{p:{r:'#c81818',R:'#f83830',l:'#fca090',g:'#2c8a2c',G:'#58b838'},r:["........gG..",".......gG...","......rrg...",".....rRRr...","....rRlRr...","....rRRRr...","...rRRRr....","...rRRr.....","..rRRr......","..rRr.......",".rr.........",".r.........."]},
+// icônes pixel des objets : cauri argenté, cauri doré, bloc « ? », calebasse
+const PXOBJ={CAG:{p:{o:'#5a6a7a',w:'#e8f0f8',l:'#ffffff',d:'#9aaaba',k:'#3a4a5a'},r:["............","....oooo....","...owwlwo...","..owlwwwwo..","..owwdkdwo..","..owwkdkwo..","..owwdkdwo..","..owwkdkwo..","..owwdkdwo..","...owwwwo...","....oooo....","............"]},
+ COR:{p:{o:'#8a5a10',w:'#f8c838',l:'#fff4b0',d:'#d89820',k:'#6a4008'},r:["............","....oooo....","...owwlwo...","..owlwwwwo..","..owwdkdwo..","..owwkdkwo..","..owwdkdwo..","..owwkdkwo..","..owwdkdwo..","...owwwwo...","....oooo....","............"]},
+ '?':{p:{b:'#3a2410',y:'#f8d878',g:'#208838',r:'#c81818'},r:["yyggrryyggrr","y..........r","g..yyyyy...g","r..y...yy..r","y......yy..y","g.....yy...g","r....yy....r","y....yy....y","g..........g","r....yy....r","y..........y","rryyggrryygg"]},
  CAL:{p:{b:'#8c5a20',B:'#c88838',l:'#f0c878',d:'#5c3410',k:'#3a2410'},r:[".....kk.....","....dBBd....","....dBBd....","...dBBBBd...","..dBlBBdBd..",".dBlBBBdBBd.",".dBBBBBdBBd.",".dBBBBBdBBd.",".dBBBBBdBBd.","..dBBBBdBd..","...dddddd...","............"]}};
 function pixIcon(e,n){const key=e+n;if(ICO.has(key))return ICO.get(key);
   if(PXOBJ[e]){const o=PXOBJ[e],s=document.createElement('canvas');s.width=s.height=n;const x=s.getContext('2d'),k=n/12;o.r.forEach((row,j)=>{for(let i=0;i<12;i++){const ch=row[i];if(ch!=='.'){x.fillStyle=o.p[ch];x.fillRect(Math.floor(i*k),Math.floor(j*k),Math.ceil(k),Math.ceil(k));}}});ICO.set(key,s);return s;}

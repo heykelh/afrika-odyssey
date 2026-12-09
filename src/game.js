@@ -28,7 +28,7 @@ AU.musicVol=SAVE.music;AU.sfxVol=SAVE.sfx;AU.muted=SAVE.muted;
 
 const HURT=['Aïe, mon boubou !','Ouille !','Ma tenue !','Mes cauris !','Hé, la chèvre !'];
 const YAY=['Trop beau !','Souvenir !','Dans la poche !','Waouh !'];
-const POW={afrika:['AFK','MAMA AFRIKA'],baobab:['BAO','Pain de singe'],pili:['PIL','Pili-pili'],calebasse:['CAL','Calebasse : +1 vie'],magnet:['🧲','Aimant'],shield:['🛡️','Bouclier'],x2:['⭐','Score x2'],slow:['🐢','Ralenti'],heart:['❤️','Vie +1'],fever:['🔥','Invincible'],wings:['🪶','Ailes : sauts infinis'],giant:['💪','Géant'],speed:['💨','Super vitesse']};
+const POW={afrika:['AFK','MAMA AFRIKA'],argent:['CAG','Cauri argenté'],or:['COR','Cauri doré'],calebasse:['CAL','Calebasse : +1 vie'],magnet:['🧲','Aimant'],shield:['🛡️','Bouclier'],x2:['⭐','Score x2'],slow:['🐢','Ralenti'],heart:['❤️','Vie +1'],fever:['🔥','Invincible'],wings:['🪶','Ailes : sauts infinis'],giant:['💪','Géant'],speed:['💨','Super vitesse']};
 const heroOut=()=>SAVE.suitOn?SOL_SUIT:G.co.out;
 const canGlide=()=>SAVE.suitOn||(G&&G.co&&G.co.c==='sol');
 const PWK=['afrika','magnet','x2','slow','fever','wings','giant','speed'];
@@ -129,7 +129,7 @@ function spawnChunk(){
     case 'drum':addObst(x+40,'drum');addCoins(x+30,5,16,i=>GY-92-Math.sin(i/4*Math.PI)*10);len=130;break;
   }
   if(Math.random()<.016&&G.mode!=='demo'&&!(G.pw.afrika>0))G.ents.push({type:'pow',k:'afrika',x:x+len*.3,y:GY-70});
-  else if(Math.random()<.1&&G.mode!=='demo')G.ents.push({type:'pow',k:pick((G.p.form||0)===0?['baobab','baobab','baobab','magnet','x2','slow','pili']:['pili','pili','magnet','x2','slow','baobab',Math.random()<.25?'calebasse':'x2']),x:x+len*.5,y:GY-62});
+  else if(Math.random()<.1&&G.mode!=='demo')G.ents.push({type:'pow',k:pick(['magnet','magnet','x2','x2','slow']),x:x+len*.5,y:GY-62});
   G.next=x+len+(60+Math.random()*80)*(G.v/100);
 }
 function spawnPortals(x){
@@ -271,7 +271,7 @@ function update(dt){if(G.warp){updWarp(dt);G.t+=dt;return;}if(G.dying){dieUpdate
 }
 function addScore(n,x,y,label){const m=G.mult*(G.pw.x2>0?2:1);G.score+=n*m;if(label)floatText(x,y,label+' '+n*m);}
 function getCoin(x,y){
-  G.cauris++;G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);
+  if(G.p&&G.p.form===2&&G.mode==='run'&&G.cauris%100!==99&&G.cauris%500!==499)G.cauris++;G.cauris++;G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);
   if(G.cauris%100===0&&G.cauris%500){G.lives=Math.min(9,G.lives+1);setTimeout(()=>sfx('1up'),80);floatText(G.mode==='adv'?G.p.x-G.dist:PX,G.p.y-58,'1UP !','#58f898');}
   if(G.cauris%500===0)cauriMilestone(G.cauris);
   const nm=1+Math.min(4,Math.floor(G.combo/10));if(nm>G.mult){G.mult=nm;floatText(PX+10,G.p.y-48,'POINTS x'+nm+' !','#f8b800');sfx('power');}
@@ -286,7 +286,7 @@ function cauriMilestone(n){if(n%500||(G.cmile||0)>=n)return;G.cmile=n;const m=CM
   setTimeout(()=>sfx('fanfare'),200);setTimeout(()=>sfx('1up'),500);G.shake=.15;const x=G.mode==='adv'?G.p.x-G.dist:PX;for(let i=0;i<24;i++)G.parts.push({x,y:G.p.y-20,vx:rnd(-140,140),vy:rnd(-180,20),life:.8,col:pick(['#fce0a8','#f8b800','#fcfcfc']),s:2,g:1});}
 function p0dbl(){return G&&G.p&&!G.p.ground&&(G.p.jumps||0)>=2;}
 function getItem(e,x){const co=BY[e.cc],st=stOf(e.cc),isNew=!st.items[e.idx];st.items[e.idx]=1;persist();if(isNew)G.itemsGot++;G.score+=(isNew?800:300)*(G.pw.x2>0?2:1);sfx('item');say(pick(YAY));const it=co.items[e.idx];floatText(x,e.y-14,(isNew?'NOUVEAU : ':'')+it[1],'#f8b800');burst(x,e.y,'#f8b800',24);}
-function getPow(k,x,y){sfx('power');if(k==='baobab'||k==='pili'||k==='calebasse'){const b0=G.evBan;if(META_READY)firstHint(k);formUp(k,x,y,G.evBan&&G.evBan!==b0);return;}floatText(x,y-12,POW[k][1],'#58f898');if(META_READY)firstHint(k);if(k==='heart')G.lives=Math.min(9,G.lives+1);else if(k==='shield')G.pw.shield=1;else if(k==='afrika')startAfrika();else G.pw[k]={magnet:9,x2:10,slow:6,fever:6,wings:10,giant:8,speed:10}[k];if(k==='fever'||k==='slow')auMood(speedMood());burst(x,y,'#58f898',14);}
+function getPow(k,x,y){sfx('power');if(k==='argent'||k==='or'||k==='calebasse'){const b0=G.evBan;if(META_READY)firstHint(k);formUp(k,x,y,G.evBan&&G.evBan!==b0);return;}floatText(x,y-12,POW[k][1],'#58f898');if(META_READY)firstHint(k);if(k==='heart')G.lives=Math.min(9,G.lives+1);else if(k==='shield')G.pw.shield=1;else if(k==='afrika')startAfrika();else G.pw[k]={magnet:9,x2:10,slow:6,fever:6,wings:10,giant:8,speed:10}[k];if(k==='fever'||k==='slow')auMood(speedMood());burst(x,y,'#58f898',14);}
 function hurt(){
   const p=G.p;if(G.mode==='demo'||G.dying||p.inv>0||G.pw.fever>0||G.ride||G.ended||G.ready>0)return;
   if(G.pw.shield){G.pw.shield=0;p.inv=1;floatText(PX,p.y-40,'BOUCLIER','#58f898');sfx('power');return;}
@@ -391,10 +391,10 @@ function render(){
   {const nx=G.plan[G.pi+1];if(nx&&!nx.stay){const x=(nx.start-G.dist)*RS;if(x>-60&&x<NW+60){portalLabel(x,(GY-104)*RS,nx.co,t);if(G.mode!=='demo'&&x>PX*RS-4&&Math.floor(t*4)%2)txt(p0dbl()?'DOUBLE SAUT = ON RESTE ICI':'SAUTE DEDANS POUR Y ALLER !',Math.round(x),Math.round((GY-104)*RS)-12,'#58f898','center');}}}
   drawWarp();
   quantize();
-  ctx.setTransform(1,0,0,1,0,0);drawFabCape();heroDraw();
+  ctx.setTransform(1,0,0,1,0,0);drawFabCape();drawAura(t);heroDraw();
   // HUD redessiné ~30 fois/s (largement assez pour du texte) : économise du temps CPU sur les petits téléphones
   const hn=performance.now();if(hudKey!==G.mode+G.ended||hn-hudT>=30){hudKey=G.mode+G.ended;hudT=hn;
-    hudBegin();if(G.mode!=='demo'){for(const tx of G.texts)txt(tx.txt,Math.round(tx.x*RS),Math.round(tx.y*RS),tx.col,'center');drawTopHUD();drawPop();drawEvBan();drawCard();drawBossSay();if(G.hint>0)drawHint();drawBlack();if(G.ready>0)txt(G.ready>1.1?'PRET ?':'PARTEZ !',NW/2,84,'#f8b800','center',16);}hudEnd();}
+    hudBegin();if(G.mode!=='demo'){for(const tx of G.texts)txt(tx.txt,Math.round(tx.x*RS),Math.round(tx.y*RS),tx.col,'center');drawTopHUD();drawPop();drawEvBan();drawCard();drawBossSay();if(G.hint>0)drawHint();drawBlack();}hudEnd();}
 }
 const HEART=['.XX.XX.','XXXXXXX','XXXXXXX','.XXXXX.','..XXX..','...X...'];
 function pxCauri(x,y){TC.drawImage(cauriCanvas(),x-1,y-1);}
@@ -611,9 +611,9 @@ const TUTO={
   ['🐪',['<b>MONTURES</b> : dromadaire, zèbre, autruche, moto-taxi. Plus vite, plus haut, et elles te protègent d’un coup.','<b>MOUNTS</b>: camel, zebra, ostrich, moto-taxi. Faster, higher, and they take one hit for you.']],
   ['afrika',['<b>MAMA AFRIKA</b> (le continent en or, très rare) : 12 s d’invincibilité totale, tu démolis tout, pluie de paillettes et musique de fête !','<b>MAMA AFRIKA</b> (the golden continent, very rare): 12 s of total invincibility, you smash everything, glitter and party music!']],
   ['🧲',['<b>AIMANT</b> : attire les cauris.','<b>MAGNET</b>: pulls in cowries.']],['🛡️',['<b>BOUCLIER</b> : encaisse un coup.','<b>SHIELD</b>: takes one hit.']],
-  ['⭐',['<b>SCORE x2</b> : double tes points.','<b>SCORE x2</b>: doubles your points.']],['BAO',['<b>PAIN DE SINGE</b> (fruit du baobab) : tu grandis. Touché quand tu es grand, tu redeviens petit au lieu de perdre une vie.','<b>BAOBAB FRUIT</b>: you grow. Hit while big, you shrink instead of losing a life.']],['PIL',['<b>PILI-PILI</b> : tu lances des piments de feu qui détruisent ce qui arrive.','<b>PILI-PILI</b>: you throw fire chillies that destroy what comes.']],['CAL',['<b>CALEBASSE</b> : +1 vie. 100 cauris = +1 vie aussi.','<b>CALABASH</b>: +1 life. 100 cowries = +1 life too.']],
+  ['⭐',['<b>SCORE x2</b> : double tes points.','<b>SCORE x2</b>: doubles your points.']],['?',['<b>BLOC ?</b> : touche-le, il libère un cauri magique.','<b>? BLOCK</b>: touch it to release a magic cowrie.']],['CAG',['<b>CAURI ARGENTÉ</b> : une aura d’argent encaisse un coup à ta place.','<b>SILVER COWRIE</b>: a silver aura takes one hit for you.']],['COR',['<b>CAURI DORÉ</b> : aura d’or (encaisse un coup), et les cauris viennent à toi en valant double.','<b>GOLD COWRIE</b>: gold aura (takes one hit), and cowries fly to you worth double.']],['CAL',['<b>CALEBASSE</b> : +1 vie. 100 cauris = +1 vie aussi.','<b>CALABASH</b>: +1 life. 100 cowries = +1 life too.']],
   ['🪶',['<b>AILES</b> : sauts infinis.','<b>WINGS</b>: endless jumps.']],['💪',['<b>GÉANT</b> : tu grandis et écrases tout.','<b>GIANT</b>: you grow and crush everything.']],
-  ['💨',['<b>SUPER VITESSE</b> : fonce !','<b>SUPER SPEED</b>: go go go!']],['🐢',['<b>RALENTI</b> : le temps ralentit.','<b>SLOW-MO</b>: time slows down.']],['❤️',['<b>VIES</b> : touché quand tu es petit, ou tombé dans un trou ? Une vie en moins, et tu repars au même endroit.','<b>LIVES</b>: hit while small, or fell in a hole? One life lost, and you start again from the same spot.']]]};
+  ['💨',['<b>SUPER VITESSE</b> : fonce !','<b>SUPER SPEED</b>: go go go!']],['🐢',['<b>RALENTI</b> : le temps ralentit.','<b>SLOW-MO</b>: time slows down.']],['❤️',['<b>VIES</b> : touché sans aura, ou tombé dans un trou ? Une vie en moins, et tu repars au même endroit.','<b>LIVES</b>: hit without an aura, or fell in a hole? One life lost, and you start again from the same spot.']]]};
 function renderTuto(tab){TUTO_TAB=tab;const ul=$('tutoList');ul.innerHTML='';
   document.querySelectorAll('#tutoTabs [data-tt]').forEach(b=>b.classList.toggle('on',b.dataset.tt===tab));
   for(const [ic,t] of TUTO[tab]){const li=document.createElement('li'),d=document.createElement('span');d.className='ic';const cv=ic.length>3?tutoIcon(ic):null;if(cv)d.appendChild(cv);else d.textContent=ic.length>3?'•':ic;const sp=document.createElement('span');sp.innerHTML=L2(t[0],t[1]);li.append(d,sp);ul.appendChild(li);}

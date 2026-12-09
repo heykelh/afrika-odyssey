@@ -1,19 +1,20 @@
-// ===================== VIES À LA SUPER MARIO, VERSION AFRIKA ODYSSEY =====================
-// Le héros commence PETIT. Le PAIN DE SINGE (fruit du baobab) le fait GRANDIR ; le PILI-PILI lui fait lancer des piments de feu.
-// Un coup quand il est grand = il redevient petit. Un coup quand il est petit, ou une chute dans un trou = une vie perdue :
-// écran noir « KOFI × 02 » avec le lieu et un « LE SAVAIS-TU ? », puis on repart du même endroit.
-const FORM_TXT={baobab:['PAIN DE SINGE : TU GRANDIS !','BAOBAB FRUIT: YOU GROW!'],pili:['PILI-PILI : LANCE LE FEU !','PILI-PILI: THROW FIRE!'],calebasse:['CALEBASSE : +1 VIE !','CALABASH: +1 LIFE!'],
-  shrink:['AÏE ! TU RAPETISSES','OUCH! YOU SHRINK'],know:['LE SAVAIS-TU ?','DID YOU KNOW?'],over:['FIN DU VOYAGE','END OF THE JOURNEY']};
+// ===================== VIES, CAURI ARGENTÉ & CAURI DORÉ =====================
+// Le héros garde toujours la même taille. Les cauris magiques l'entourent d'une aura qui le protège :
+//   CAURI ARGENTÉ : aura d'argent, encaisse UN coup à ta place.
+//   CAURI DORÉ    : aura d'or, encaisse un coup (tu repasses en argent) ; en plus, les cauris viennent à toi et valent double.
+// Sans aura, un coup ou une chute dans un trou = une vie en moins : écran noir « KOFI × 02 » + un « LE SAVAIS-TU ? ».
+const FORM_TXT={argent:['CAURI ARGENTÉ : TU ES PROTÉGÉ !','SILVER COWRIE: YOU ARE PROTECTED!'],or:['CAURI DORÉ : PROTECTION + AIMANT !','GOLD COWRIE: SHIELD + MAGNET!'],calebasse:['CALEBASSE : +1 VIE !','CALABASH: +1 LIFE!'],
+  shrink:['TON CAURI T’A PROTÉGÉ !','YOUR COWRIE PROTECTED YOU!'],know:['LE SAVAIS-TU ?','DID YOU KNOW?'],over:['FIN DU VOYAGE','END OF THE JOURNEY']};
 const FT=k=>FORM_TXT[k][LANG==='en'?1:0];
 function heroName(){return asc((SAVE.look&&SAVE.look.name)||'JOUEUR').toUpperCase().slice(0,10);}
-function formScale(){const p=G.p;if(G.mode==='demo'||!p)return 1;const base=(p.form||0)>0?1:.72;if(p.grow>0){const big=Math.floor(p.grow*14)%2;return big?1:.72;}return base;}
-function formUp(k,x,y,quiet){const p=G.p;sfx('powup');if(quiet){const ft=floatText;floatText=()=>{};try{return formUp(k,x,y);}finally{floatText=ft;}}
-  if(k==='baobab'){if((p.form||0)<1){p.form=1;p.grow=.7;}else G.score+=1000;floatText(x,y-14,FT('baobab'),'#58f898');}
-  else if(k==='pili'){p.form=2;p.grow=.7;floatText(x,y-14,FT('pili'),'#fc7840');}
-  else if(k==='calebasse'){G.lives=Math.min(9,G.lives+1);setTimeout(()=>sfx('1up'),80);floatText(x,y-14,FT('calebasse'),'#58f898');}
-  burst(x,y,'#58f898',16);}
+function formScale(){return 1;}
+function formUp(k,x,y,quiet){const p=G.p;sfx('powup');const say=quiet?()=>{}:floatText;
+  if(k==='argent'){if((p.form||0)<1)p.form=1;else G.score+=500;p.grow=.6;say(x,y-14,FT('argent'),'#e8f0f8');}
+  else if(k==='or'){p.form=2;p.grow=.6;say(x,y-14,FT('or'),'#f8d878');}
+  else if(k==='calebasse'){G.lives=Math.min(9,G.lives+1);setTimeout(()=>sfx('1up'),80);say(x,y-14,FT('calebasse'),'#58f898');}
+  burst(x,y,k==='or'?'#f8d878':'#e8f0f8',18);}
 // coup reçu : grand → petit ; petit → une vie en moins
-function takeHit(){const p=G.p;if((p.form||0)>0){p.form=0;p.grow=.7;p.inv=1.8;G.shake=.3;sfx('hit');floatText(PX,p.y-46,FT('shrink'),'#fc9838');return false;}loseLife('hit');return true;}
+function takeHit(){const p=G.p;if((p.form||0)>0){p.form--;p.grow=.7;p.inv=1.8;G.shake=.3;sfx('hit');floatText(PX,p.y-46,FT('shrink'),'#fc9838');return false;}loseLife('hit');return true;}
 function loseLife(why){const p=G.p;if(G.dying||G.ended)return;G.lives--;G.hit++;G.streak=0;G.combo=0;G.mult=1;G.ride=null;
   G.dying={t:0,ph:'fall',why};p.vy=why==='pit'?40:-430;p.inv=0;p.form=0;p.grow=0;sfx('hit');setTimeout(()=>sfx('lose'),250);auMood('slowed',3000);G.shake=.3;}
 // écran noir façon Mario, avec le lieu et une fiche à apprendre (comptée dans le carnet du savoir)
@@ -32,32 +33,31 @@ function drawBlack(){const D=G.dying;if(!D||D.ph!=='black')return;R(TC,0,0,NW,NH
   const sp=heroSprite(SAVE.look,heroOut(),'stand');TC.drawImage(sp,NW/2-44,cy+18,20,31);
   txt(heroName()+'  × '+String(Math.max(0,G.lives)).padStart(2,'0'),NW/2-18,cy+30,'#fcfcfc','left',8,false);
   if(D.fact&&D.t>.35){const lines=wrap(asc(D.fact.d),48).slice(0,3);txt(FT('know')+' '+asc(D.fact.n).toUpperCase(),NW/2,cy+64,'#f8b800','center',6,false);lines.forEach((l,i)=>txt(l,NW/2,cy+76+i*9,'#d8d8d8','center',6,false));}}
-// ---------- piments de feu (forme PILI-PILI) : un lancer automatique toutes les 1,2 s ----------
-function fireUpdate(dt){const p=G.p;G.fire=G.fire||[];if((p.form||0)===2&&!G.dying&&G.mode!=='demo'){G.fireT=(G.fireT||0)-dt;if(G.fireT<=0){G.fireT=1.2;G.fire.push({x:PX+10,y:p.y-16,vx:330,vy:-60,b:0});sfx('blip');}}
-  for(const f of G.fire){f.vy+=700*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.y>GY-4){f.y=GY-4;f.vy=-200;f.b++;}
-    for(const e of G.ents){if(e.dead||(e.type!=='obst'&&e.type!=='bird'))continue;const sx=e.x-G.dist;if(Math.abs(sx+(e.w||14)/2-f.x)<14&&f.y>(e.y||GY)-(e.h||22)-6&&f.y<(e.y||GY)+6){e.dead=true;f.dead=true;G.score+=200;burst(f.x,f.y,'#fc7840',12);floatText(f.x,f.y-14,'200','#fcfcfc');break;}}}
-  G.fire=G.fire.filter(f=>!f.dead&&f.x<W+20&&f.b<4);}
-function drawFire(t){for(const f of G.fire||[]){const x=Math.round(f.x),y=Math.round(f.y);R(ctx,x-4,y-2,7,4,'#d82818');R(ctx,x+3,y-1,2,2,'#2c8a2c');R(ctx,x-3,y-2,4,1,'#fc7860');
-  for(let i=1;i<4;i++)R(ctx,x-4-i*3,y-1+Math.round(Math.sin(t*30+i)*1.5),2,2,i%2?'#f8b800':'#fc7840');}}
+// (plus de piments de feu : les cauris protègent, ils n’attaquent pas)
+function fireUpdate(){G.fire=[];}
+function drawFire(){}
 // HUD : « KOFI × 03 » à la place des cœurs
-function drawLivesHUD(x,y,align){const s=heroName()+' × '+String(Math.max(0,G.lives)).padStart(2,'0');txt(s,x,y,'#fcfcfc',align||'left');const f=G.p&&G.p.form||0;if(f&&G.mode!=='adv')TC.drawImage(pixIcon(f===1?'BAO':'PIL',8),x+s.length*8+3,y-1);}
+function drawLivesHUD(x,y,align){const s=heroName()+' × '+String(Math.max(0,G.lives)).padStart(2,'0');txt(s,x,y,'#fcfcfc',align||'left');const f=G.p&&G.p.form||0;if(f&&G.mode!=='adv')TC.drawImage(pixIcon(f===1?'CAG':'COR',8),x+s.length*8+3,y-1);}
 
-// ---------- LA JARRE MYSTÈRE (le « bloc ? » d'Afrika Odyssey) ----------
-// Un canari (jarre en terre cuite) flotte à hauteur de saut. Saute dedans : il se brise et libère
-// le pain de singe (petit → grand), puis le pili-pili (grand → feu), puis une calebasse ou une pluie de cauris.
-function jarItem(){const f=G.p.form||0;return f===0?'baobab':f===1?'pili':(Math.random()<.3?'calebasse':'coins');}
+// ---------- LE BLOC « ? » ----------
+// Un bloc tissé en kente, marqué d'un gros « ? » doré, flotte à hauteur de saut. Touche-le : il libère
+// le CAURI ARGENTÉ, puis le CAURI DORÉ, puis une calebasse (+1 vie) ou une pluie de cauris.
+function jarItem(){const f=G.p.form||0;return f===0?'argent':f===1?'or':(Math.random()<.3?'calebasse':'coins');}
 function jarSpawn(){const x=G.dist+W+30;G.ents.push({type:'jar',x,y:GY-78,ph:Math.random()*6});if(!SAVE.jarHint){G.jarHint=x;}}
 function jarUpdate(){if(G.mode==='demo'||G.ev&&(G.ev.k==='boss'))return;G.jarNext=G.jarNext||5;if(G.t>=G.jarNext){G.jarNext=G.t+rnd(9,13);jarSpawn();}}
-function jarHit(e,sx){e.dead=true;sfx('item');G.shake=.15;for(let i=0;i<14;i++)G.parts.push({x:sx,y:e.y,vx:rnd(-120,120),vy:rnd(-260,-60),life:.8,col:pick(['#b8602c','#8c4220','#e8a050']),s:3,g:1});
+function jarHit(e,sx){e.dead=true;sfx('item');G.shake=.15;for(let i=0;i<12;i++)G.parts.push({x:sx,y:e.y,vx:rnd(-120,120),vy:rnd(-240,-60),life:.7,col:pick(['#f8b800','#c81818','#208838','#202020']),s:3,g:1});
   const k=jarItem();if(!SAVE.jarHint){SAVE.jarHint=1;persist();}
   if(k==='coins'){for(let i=0;i<10;i++)G.ents.push({type:'coin',x:e.x+i*14-60,y:e.y-10-(i%3)*8});floatText(sx,e.y-20,'CAURIS !','#f8d878');return;}
   G.ents.push({type:'pow',k,x:e.x,y:e.y-6,fly:.25});}
-// l'objet sorti de la jarre vient tout seul vers le héros (comme le champignon qui glisse vers Mario)
 function powFly(e,dt){if(!e.fly&&e.fly!==0)return;e.fly-=dt;if(e.fly>0){e.y-=60*dt;return;}const dx=(e.x-G.dist)-PX,dy=e.y-(G.p.y-14);e.x-=dx*Math.min(1,dt*6);e.y-=dy*Math.min(1,dt*6);}
-function drawJar(e,x,t){const y=Math.round(e.y+Math.sin(t*3+e.ph)*2),c=ctx;x=Math.round(x);
-  R(c,x-8,y-6,16,12,'#b8602c');R(c,x-6,y-8,12,2,'#b8602c');R(c,x-4,y-11,8,3,'#8c4220');R(c,x-5,y-12,10,1,'#d88848');
-  R(c,x-8,y-6,2,12,'#d88848');R(c,x+6,y-6,2,12,'#7c3818');R(c,x-6,y+6,12,2,'#7c3818');R(c,x-8,y-2,16,1,'#f0d098');R(c,x-8,y+2,16,1,'#f0d098');
-  const g=Math.floor(t*4)%2?'#f8f8f0':'#f8d878';R(c,x-2,y-5,4,1,g);R(c,x+1,y-4,1,2,g);R(c,x-1,y-2,2,1,g);R(c,x-1,y+1,2,1,g);   // « ? »
-  if(G.jarHint&&Math.abs(e.x-G.jarHint)<1&&Math.floor(t*3)%2)txt(LANG==='en'?'JUMP INTO THE JAR!':'SAUTE DANS LA JARRE !',x,y-26,'#f8d878','center');}
+function drawJar(e,x,t){const y=Math.round(e.y+Math.sin(t*3+e.ph)*2),c=ctx;x=Math.round(x);const K=['#f8b800','#208838','#c81818','#202020'];
+  R(c,x-9,y-9,18,18,'#3a2410');for(let i=0;i<18;i+=3){R(c,x-9+i,y-9,3,3,K[(i/3)%4]);R(c,x-9+i,y+6,3,3,K[(i/3+2)%4]);R(c,x-9,y-9+i,3,3,K[(i/3+1)%4]);R(c,x+6,y-9+i,3,3,K[(i/3+3)%4]);}
+  R(c,x-6,y-6,12,12,'#5a3418');R(c,x-6,y-6,12,1,'#7a4a24');
+  const g=Math.floor(t*4)%2?'#f8f8f0':'#f8d878';R(c,x-3,y-5,6,2,g);R(c,x+2,y-4,2,3,g);R(c,x-1,y-1,3,2,g);R(c,x-1,y+1,2,1,g);R(c,x-1,y+3,2,2,g);   // « ? »
+  if(G.jarHint&&Math.abs(e.x-G.jarHint)<1&&Math.floor(t*3)%2)txt(LANG==='en'?'TOUCH THE ? BLOCK!':'TOUCHE LE BLOC ?',x,y-24,'#f8d878','center');}
 // étincelles autour du héros en forme PILI-PILI (pour qu'on voie qu'il est « en feu »)
-function formFx(dt){const p=G.p;if((p.form||0)===2&&Math.random()<dt*14)G.parts.push({x:PX+rnd(-8,8),y:p.y-rnd(10,40),vx:rnd(-20,20),vy:rnd(-80,-30),life:.4,col:pick(['#fc7840','#f8b800','#d82818']),s:2});}
+// aura du cauri : scintillements argent ou or autour du héros
+function formFx(dt){const p=G.p,f=p.form||0;if(f&&Math.random()<dt*(f===2?16:10))G.parts.push({x:PX+rnd(-10,10),y:p.y-rnd(6,42),vx:rnd(-15,15),vy:rnd(-60,-20),life:.45,col:pick(f===2?['#f8d878','#f8b800','#fcfcfc']:['#e8f0f8','#b8c8d8','#fcfcfc']),s:2});
+  if(f===2){G.pw.magnet=Math.max(G.pw.magnet||0,.3);}}
+function drawAura(t){const p=G.p,f=p.form||0;if(!f||G.mode==='demo')return;const x=Math.round(PX*RS),y=Math.round((p.y-18)*RS),r=15+Math.sin(t*6)*1.5;
+  ctx.save();ctx.globalAlpha=.5+Math.sin(t*8)*.12;ctx.strokeStyle=f===2?'#f8d060':'#e8f0fc';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,r*.75,r,0,0,7);ctx.stroke();ctx.globalAlpha=.12;ctx.fillStyle=ctx.strokeStyle;ctx.fill();ctx.restore();}

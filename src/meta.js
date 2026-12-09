@@ -117,7 +117,7 @@ function metaEndRun() { // appelé par endRun()
 
 // ---------- aides la première fois qu'on ramasse chaque pouvoir ----------
 var POW_HINT = { afrika: 'MAMA AFRIKA : INVINCIBLE 12 S !', magnet: 'AIMANT : LES CAURIS VIENNENT À TOI', shield: 'BOUCLIER : UN COUP GRATUIT', x2: 'SCORE x2 PENDANT 10 S',
-  slow: 'RALENTI : TOUT VA MOINS VITE', heart: 'UNE VIE EN PLUS !', fever: 'INVINCIBLE : FONCE !', baobab: 'PAIN DE SINGE : TU GRANDIS !', pili: 'PILI-PILI : LANCE LE FEU !', calebasse: 'CALEBASSE : +1 VIE !', wings: 'AILES : SAUTE À L’INFINI', giant: 'GÉANT : ÉCRASE TOUT !', speed: 'SUPER VITESSE !' };
+  slow: 'RALENTI : TOUT VA MOINS VITE', heart: 'UNE VIE EN PLUS !', fever: 'INVINCIBLE : FONCE !', argent: 'CAURI ARGENTÉ : UNE AURA TE PROTÈGE D’UN COUP', or: 'CAURI DORÉ : PROTECTION + LES CAURIS VIENNENT À TOI', calebasse: 'CALEBASSE : +1 VIE !', wings: 'AILES : SAUTE À L’INFINI', giant: 'GÉANT : ÉCRASE TOUT !', speed: 'SUPER VITESSE !' };
 function firstHint(k) {
   const seen = SAVE.hints || (SAVE.hints = []);
   if (!POW_HINT[k] || seen.includes(k) || !G || G.mode === 'demo') return;

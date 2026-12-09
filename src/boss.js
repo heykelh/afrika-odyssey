@@ -45,7 +45,8 @@ MOB.camel={k:'wk',vx:0,big:1,pal:BBMP.camel.pal,f:[BBMP.camel.r,legs2(BBMP.camel
 MOB.ostrich={k:'wk',vx:0,big:1,pal:BBMP.ostrich.pal,f:[BBMP.ostrich.r,legs2(BBMP.ostrich.r)]};
 const BC=new Map();
 // Bida perd une tête à chaque coup : on efface les pixels marqués 1..7 (têtes), a..g (yeux), h..n (langues) au-delà des PV
-function bidaImg(hp,fr){const k='bida'+hp+'_'+fr;if(BC.has(k))return BC.get(k);const b=BBMP.bida,keep=c=>{const d='1234567'.indexOf(c),e='abcdefg'.indexOf(c),t='hijklmn'.indexOf(c);const i=Math.max(d,e,t);return i<0||i<hp;};
+function bidaImg(hp,fr){return bidaPx(hp,fr%2);}
+function bidaImgOld(hp,fr){const k='bida'+hp+'_'+fr;if(BC.has(k))return BC.get(k);const b=BBMP.bida,keep=c=>{const d='1234567'.indexOf(c),e='abcdefg'.indexOf(c),t='hijklmn'.indexOf(c);const i=Math.max(d,e,t);return i<0||i<hp;};
   const rows=b.r.map((r,y)=>[...r].map((c,x)=>keep(c)?c:'.').join(''));const rr=fr?rows.map((r,y)=>y<16?(' '+r).slice(0,r.length).replace(/ /g,'.'):r):rows;const c=bmpCanvas(rr,b.pal,true);BC.set(k,c);return c;}
 function bossImg(d,fr,hp){fr=fr%2;{const hd=bossPx(d.src||d.mob,fr);if(hd)return hd;}if(d.src==='bida')return bidaImg(hp==null?(d.hp||7):hp,fr);if(d.mob)return mobCanvas(d.mob,fr);if(d.src==='taxi')return busCanvas(G.co.c,fr);const k=d.src+fr;if(BC.has(k))return BC.get(k);const b=BBMP[d.src]||FAUNA[d.src];const c=bmpCanvas(fr?legs2(b.r):b.r,b.pal,true);BC.set(k,c);return c;}
 

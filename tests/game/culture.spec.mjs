@@ -41,7 +41,7 @@ test('Bida (Empire du Ghana) : 7 têtes, combat long, 25 000 points', async () =
   expect(r).toMatchObject({ key: 'bida', hp: 7, max: 7, dur: 60, end: 'flee' }); expect(r.pts).toBeGreaterThanOrEqual(25000);
 });
 test('Bida reste franchissable : sa tête ne dépasse pas le sommet du double saut', async () => {
-  const h = await run(() => __AO.BOSSES.bida.s * __AO.bidaImg(7, 0).height);
+  const h = await run(() => { const im = __AO.bidaImg(7, 0); return __AO.BOSSES.bida.s * im.height / (im.hd || 1); });
   expect(h).toBeLessThanOrEqual(56); // à l’échelle 2.6 (73 px), Bida dépassait le double saut : combat impossible
 });
 test('Bida perd une tête par coup (image de plus en plus petite)', async () => {
